@@ -1,12 +1,36 @@
 require 'map.constants'
 
 --- Convert from the mouse screen coordinates into the grid tile coordinates.
---- @param grid IsometricMap The mouse screen position in the X axis.
+--- @param grid IsometricMap The isometric map instance.
 --- @param screenX number The mouse screen position in the X axis.
 --- @param screenY number The mouse screen position in the Y axis.
+--- @param cameraX? number Optional camera X offset (default 0).
+--- @param cameraY? number Optional camera Y offset (default 0).
 --- @return integer x # The cartesian X coordinates.
 --- @return integer y # The cartesian Y coordinates.
-function ToGridCoordinate(grid, screenX, screenY)
+function ToGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
+  local worldX = screenX + (cameraX or 0)
+  local worldY = screenY + (cameraY or 0)
+
+  if not FlatExample and grid.tiles then
+    local hw = grid.tileWidth * 0.5
+    local hh = grid.tileHeight * 0.5
+
+    -- Check front-to-back so elevated foreground tiles take priority.
+    for row = grid.rows, 1, -1 do
+      for col = grid.columns, 1, -1 do
+        local tile = grid.tiles[row][col]
+        local cx = tile.sx + hw
+        local cy = tile.sy + hh + tile.oz
+        if (math.abs(worldX - cx) / hw + math.abs(worldY - cy) / hh) <= 1 then
+          return row, col
+        end
+      end
+    end
+
+    return -1, -1
+  end
+
   local i_x = 1
   local i_y = 0.5
   local j_x = -1
@@ -31,13 +55,8 @@ function ToGridCoordinate(grid, screenX, screenY)
   local sx = grid.ox + grid.tileWidth * 0.5
   local sy = grid.oy
 
-  --- Account for the tile offset in the Y-axis (z-offset).
-  local oz = -MAX_MAP_TILE_HEIGHT + MAP_TILE_HEIGHT
-
-  -- local x = math.floor((screenX - sx) * adjointD + (screenY - sy + oz) * adjointB)
-  -- local y = math.floor((screenX - sx) * adjointC + (screenY - sy + oz) * adjointA)
-  local x = math.floor((screenX - sx) * adjointD + (screenY - sy) * adjointB) + 1
-  local y = math.floor((screenX - sx) * adjointC + (screenY - sy) * adjointA) + 1
+  local x = math.floor((worldX - sx) * adjointD + (worldY - sy) * adjointB) + 1
+  local y = math.floor((worldX - sx) * adjointC + (worldY - sy) * adjointA) + 1
 
   return x, y
 end

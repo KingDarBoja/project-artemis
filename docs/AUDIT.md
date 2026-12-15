@@ -84,7 +84,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.5 Medium: `ToGridCoordinate` Does Not Account for Height (`oz`) or Camera Offset
 
-**Status:** Open
+**Status:** Fixed (`ToGridCoordinate` accepts `cameraX, cameraY` and performs front-to-back diamond hit-testing with `oz` when `FlatExample` is false)
 
 - **Location:** `map/helpers.lua` (L9–43).
 - **Details:**

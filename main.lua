@@ -50,7 +50,7 @@ local prevTile = nil
 --- Updates the hovered tile highlight based on the mouse position and camera offset.
 local function updateTileHover()
   local mouseX, mouseY = love.mouse.getPosition()
-  local tileX, tileY = ToGridCoordinate(gameMap, mouseX + camera.x, mouseY + camera.y)
+  local tileX, tileY = ToGridCoordinate(gameMap, mouseX, mouseY, camera.x, camera.y)
 
   local currentTile = gameMap:getTile(tileX, tileY)
   if currentTile ~= prevTile then
