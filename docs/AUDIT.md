@@ -50,7 +50,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.2 High: Swapped `rows` and `columns` Initialization
 
-**Status:** Open
+**Status:** Fixed (swapped `rows = #grid` and `columns = #grid[1]` with a non-empty 2D grid guard in `IsometricMap:new`)
 
 - **Location:** `map/isometric_map.lua` (L21–22).
 - **Details:**

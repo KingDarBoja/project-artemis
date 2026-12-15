@@ -16,10 +16,13 @@ IsometricMap = {}
 --- @param grid number[][] The raw tiles 2D array with zeros and ones.
 --- @return IsometricMap # The new "IsometricMap" object.
 function IsometricMap:new(grid)
+    assert(type(grid) == "table" and #grid > 0 and type(grid[1]) == "table" and #grid[1] > 0,
+        "IsometricMap:new requires a non-empty 2D grid")
+
     local this = {
         grid = grid,
-        rows = #grid[1],
-        columns = #grid,
+        rows = #grid,
+        columns = #grid[1],
         tileWidth = MAP_TILE_WIDTH,
         tileHeight = MAP_TILE_HEIGHT,
     }
