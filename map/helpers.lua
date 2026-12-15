@@ -4,8 +4,8 @@ require 'map.constants'
 --- @param grid IsometricMap The mouse screen position in the X axis.
 --- @param screenX number The mouse screen position in the X axis.
 --- @param screenY number The mouse screen position in the Y axis.
---- @return number x # The cartesian X coordinates.
---- @return number y # The cartesian Y coordinates.
+--- @return integer x # The cartesian X coordinates.
+--- @return integer y # The cartesian Y coordinates.
 function ToGridCoordinate(grid, screenX, screenY)
   local i_x = 1
   local i_y = 0.5

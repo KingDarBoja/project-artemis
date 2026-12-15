@@ -34,7 +34,7 @@ local tiles = FlatExample and {
 
 --- Map instance initialized in love.load() after setting default filter.
 --- @type IsometricMap
-local gameMap = nil
+local gameMap
 
 --- Camera offset in world coordinates.
 local camera = {

@@ -68,7 +68,9 @@ function IsometricMap:render()
     for row = 1, self.rows do
         for col = 1, self.columns do
             local tile = self:getTile(row, col)
-            tile:render()
+            if tile then
+                tile:render()
+            end
         end
     end
 end
