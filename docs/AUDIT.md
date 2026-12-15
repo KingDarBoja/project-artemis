@@ -95,7 +95,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.6 Medium: `MapTile:setHighlight()` Is a Toggle Without State Parameter
 
-**Status:** Open
+**Status:** Fixed (`setHighlight(enabled)` now takes an explicit boolean)
 
 - **Location:** `map/isometric_tile.lua` (L112–118).
 - **Details:** `setHighlight()` flips `self.highlighted = not self.highlighted` rather than accepting a boolean.

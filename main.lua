@@ -55,11 +55,11 @@ local function updateTileHover()
   local currentTile = gameMap:getTile(tileX, tileY)
   if currentTile ~= prevTile then
     if prevTile then
-      prevTile:setHighlight()
+      prevTile:setHighlight(false)
     end
 
     if currentTile then
-      currentTile:setHighlight()
+      currentTile:setHighlight(true)
     end
     prevTile = currentTile
   end

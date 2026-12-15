@@ -121,10 +121,8 @@ function MapTile:renderHighlight()
     love.graphics.setColor(1, 1, 1, 1)
 end
 
-function MapTile:setHighlight()
-    if self.highlighted then
-        self.highlighted = false
-    else
-        self.highlighted = true
-    end
+--- Set the tile hover highlight state.
+--- @param enabled boolean Whether the tile should be highlighted.
+function MapTile:setHighlight(enabled)
+    self.highlighted = enabled and true or false
 end
