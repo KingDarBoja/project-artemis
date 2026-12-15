@@ -112,24 +112,13 @@ function IsometricMap:setTile(x, y, newTile)
     return true
 end
 
---- Obtain the tile object by passing its x and y coordinates. Clamp the
---  selection to only the max row or column.
+--- Obtain the tile object by passing its x and y coordinates.
 --- @param x integer coordinate in X (row)
 --- @param y integer coordinate in Y (column)
---- @return MapTile # The tile object
+--- @return MapTile? # The tile object, or nil if out of bounds.
 function IsometricMap:getTile(x, y)
-    --- Validate if the x and y coordinates are "out of bounds".
-    local newX, newY = x, y
-    if x < 1 then
-        newX = 1
-    elseif x > self.rows then
-        newX = self.rows
+    if x < 1 or y < 1 or x > self.rows or y > self.columns then
+        return nil
     end
-    if y < 1 then
-        newY = 1
-    elseif y > self.columns then
-        newY = self.columns
-    end
-    --- We must offset by one as the TileSprites starts at index 1.
-    return self.tiles[newX][newY]
+    return self.tiles[x][y]
 end

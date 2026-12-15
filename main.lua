@@ -58,7 +58,9 @@ local function updateTileHover()
       prevTile:setHighlight()
     end
 
-    currentTile:setHighlight()
+    if currentTile then
+      currentTile:setHighlight()
+    end
     prevTile = currentTile
   end
 end

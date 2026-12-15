@@ -75,7 +75,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.4 Medium: Out-of-Bounds Mouse Hover Highlights Edge Tiles
 
-**Status:** Open
+**Status:** Fixed (`getTile` returns `nil` out of bounds; `updateTileHover` guards `if currentTile then`)
 
 - **Location:** `map/isometric_map.lua` (`getTile` L117–132) and `main.lua` (L84–94).
 - **Details:** `getTile(x, y)` clamps any out-of-bounds coordinate to `[1, rows]` / `[1, columns]` instead of returning `nil`.
