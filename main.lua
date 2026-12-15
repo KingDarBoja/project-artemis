@@ -2,9 +2,6 @@ require "UI.textures"
 require "map.helpers"
 require "map.isometric_map"
 
---- Load tile textures.
-LoadTileSprites()
-
 --- Switch to false to use the true height differences case.
 FlatExample = true
 
@@ -35,30 +32,63 @@ local tiles = FlatExample and {
   { 11, 22, 22, 22, 22, 22, 22, 22, 22, 12 },
 }
 
---- Create the map after loading the textures!
-local gameMap = IsometricMap:new(tiles)
+--- Map instance initialized in love.load() after setting default filter.
+--- @type IsometricMap
+local gameMap = nil
+
+--- Camera offset in world coordinates.
+local camera = {
+  x = 0,
+  y = 0,
+  speed = 200,
+}
 
 --- Variable to store the previous "hovered" tile.
---- @type MapTile
+--- @type MapTile?
 local prevTile = nil
 
----
---- @type integer, integer
-local prevTileX, prevTileY = -1, -1
+--- Updates the hovered tile highlight based on the mouse position and camera offset.
+local function updateTileHover()
+  local mouseX, mouseY = love.mouse.getPosition()
+  local tileX, tileY = ToGridCoordinate(gameMap, mouseX + camera.x, mouseY + camera.y)
 
---- Store the current mouse screen coordinates.
---- @type integer, integer
-local MouseX, MouseY = nil, nil
+  local currentTile = gameMap:getTile(tileX, tileY)
+  if currentTile ~= prevTile then
+    if prevTile then
+      prevTile:setHighlight()
+    end
 
---- Store the current grid coordinates.
---- @type integer, integer
-local TileX, TileY = nil, nil
+    currentTile:setHighlight()
+    prevTile = currentTile
+  end
+end
+
+--- Controls camera movement using WASD keyboard input.
+--- @param dt number Time since the last update in seconds.
+local function updateCameraMovement(dt)
+  if love.keyboard.isDown("a") then
+    camera.x = camera.x - camera.speed * dt
+  elseif love.keyboard.isDown("d") then
+    camera.x = camera.x + camera.speed * dt
+  end
+
+  if love.keyboard.isDown("w") then
+    camera.y = camera.y - camera.speed * dt
+  elseif love.keyboard.isDown("s") then
+    camera.y = camera.y + camera.speed * dt
+  end
+end
 
 --- One-time setup of the game.
+--- @diagnostic disable-next-line: duplicate-set-field
 function love.load()
   love.graphics.setDefaultFilter('nearest', 'nearest')
 
-  --- Needed to initialize the grid tiles images.
+  --- Load tile textures after setting the default filter.
+  LoadTileSprites()
+
+  --- Create the map and initialize grid tile images.
+  gameMap = IsometricMap:new(tiles)
   gameMap:createTiles()
 
   -- Set default background color to #282d34 (40, 45, 52).
@@ -68,51 +98,17 @@ end
 
 --- Manage the game state frame-to-frame.
 --- @param dt number Time since the last update in seconds.
+--- @diagnostic disable-next-line: duplicate-set-field
 function love.update(dt)
-  MouseX, MouseY = love.mouse.getPosition()
-  TileX, TileY = ToGridCoordinate(gameMap, MouseX, MouseY)
-
-  --- Perform the check of the hover state.
-  local currentTile = gameMap:getTile(TileX, TileY)
-  if currentTile ~= prevTile then
-    if prevTile then
-      prevTile:setHighlight()
-      prevTileX, prevTileY = prevTile.pos.row, prevTile.pos.col
-      gameMap:setTile(prevTile.pos.row, prevTile.pos.col, prevTile)
-    end
-
-    currentTile:setHighlight()
-    prevTile = currentTile
-  end
+  updateTileHover()
+  updateCameraMovement(dt)
 end
 
 --- Draw on the screen every frame.
+--- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()
-  love.graphics.printf('Example Isometric Grid', 0, 10, love.graphics:getWidth(), 'center')
-
-  love.graphics.printf(
-    string.format('Mouse coordinates - (X, Y): (%d, %d)', MouseX, MouseY),
-    0,
-    30,
-    love.graphics:getWidth(),
-    'center'
-  )
-
-  love.graphics.printf(
-    string.format('Current tile coordinates - (X, Y): (%d, %d)', TileX, TileY),
-    0,
-    50,
-    love.graphics:getWidth(),
-    'center'
-  )
-
-  love.graphics.printf(
-    string.format('Previous tile coordinates - (X, Y): (%d, %d)', prevTileX, prevTileY),
-    0,
-    70,
-    love.graphics:getWidth(),
-    'center'
-  )
-
+  love.graphics.push()
+  love.graphics.translate(-camera.x, -camera.y)
   gameMap:render()
+  love.graphics.pop()
 end

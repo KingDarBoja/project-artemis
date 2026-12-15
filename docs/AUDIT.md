@@ -66,7 +66,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.3 High: `love.graphics.setDefaultFilter('nearest', 'nearest')` Runs Too Late
 
-**Status:** Open
+**Status:** Fixed (moved `LoadTileSprites()`, `IsometricMap:new(tiles)`, and `gameMap:createTiles()` into `love.load()` after `setDefaultFilter('nearest', 'nearest')`)
 
 - **Location:** `main.lua` (L6 vs. L59).
 - **Details:** `LoadTileSprites()` is called at module top-level on line 6, **before** `love.load()` runs `love.graphics.setDefaultFilter('nearest', 'nearest')` on line 59.
