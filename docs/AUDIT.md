@@ -119,12 +119,15 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.9 Low: Commented-Out Camera & Debug HUD Bugs in `main.lua`
 
-**Status:** Open
+**Status:** Fixed (replaced the obsolete commented-out camera/debug HUD code)
 
 - **Location:** `main.lua` (L69–74, L97–107, L112–142).
 - **Details:**
   - `Player.x` is initialized to `gameMap.ox`, so `love.graphics.translate(-Player.x, -Player.y)` would shift the map off-screen left.
   - `love.graphics.printf` debug lines format `TileX, TileY` with `%d` while `TileX, TileY` are initialized to `nil` (would error if drawn before `love.update` runs).
+- **Fix:** Remove the obsolete commented-out `Player`/debug HUD code and use the
+  existing local `camera` table. Replace the unsafe `printf` debug HUD with a
+  safe 3-axis gizmo that uses initialized map coordinates.
 
 ---
 
