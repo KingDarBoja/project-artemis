@@ -65,13 +65,23 @@ end
 
 --- Allow rendering the grid using Love2D graphics.
 function IsometricMap:render()
+    --- @type MapTile?
+    local highlightedTile
+
     for row = 1, self.rows do
         for col = 1, self.columns do
             local tile = self:getTile(row, col)
             if tile then
                 tile:render()
+                if tile.highlighted then
+                    highlightedTile = tile
+                end
             end
         end
+    end
+
+    if highlightedTile then
+        highlightedTile:renderHighlight()
     end
 end
 

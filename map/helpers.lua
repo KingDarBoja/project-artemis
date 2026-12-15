@@ -55,8 +55,8 @@ function ToGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
   local sx = grid.ox + grid.tileWidth * 0.5
   local sy = grid.oy
 
-  local x = math.floor((worldX - sx) * adjointD + (worldY - sy) * adjointB) + 1
-  local y = math.floor((worldX - sx) * adjointC + (worldY - sy) * adjointA) + 1
+  local col = math.floor((worldX - sx) * adjointD + (worldY - sy) * adjointB) + 1
+  local row = math.floor((worldX - sx) * adjointC + (worldY - sy) * adjointA) + 1
 
-  return x, y
+  return row, col
 end

@@ -32,8 +32,8 @@ function MapTile:new(pos, offset, val)
         },
         tw = tw,
         th = th,
-        sx = offset.x + ((pos.row - 1) - (pos.col - 1)) * tw * 0.5,
-        sy = offset.y + ((pos.row - 1) + (pos.col - 1)) * th * 0.5,
+        sx = offset.x + ((pos.col - 1) - (pos.row - 1)) * tw * 0.5,
+        sy = offset.y + ((pos.col - 1) + (pos.row - 1)) * th * 0.5,
         oz = MAX_MAP_TILE_HEIGHT - tileImage:getHeight(),
     }
 
@@ -89,14 +89,9 @@ function MapTile:render()
     local rx, ry = self.tw * 0.5 + self.sx + self.tw * 0.5, self.th * 0.5 + self.sy + (FlatExample and 0 or self.oz)
     local bx, by = self.tw * 0.5 + self.sx, self.th * 0.5 + self.sy + self.th * 0.5 + (FlatExample and 0 or self.oz)
 
-    --- If tile is highlighted, set white opacity.
-    if self.highlighted then
-        love.graphics.setColor(1, 1, 1, 0.5)
-        love.graphics.polygon('fill', lx, ly, tx, ty, rx, ry, bx, by)
-    else
-        love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.polygon('line', lx, ly, tx, ty, rx, ry, bx, by)
-    end
+    --- Draw the tile outline.
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.polygon('line', lx, ly, tx, ty, rx, ry, bx, by)
 
     --- Draw the tile edges.
 
@@ -107,6 +102,23 @@ function MapTile:render()
 
     --- Reset color to white
     love.graphics.setColor(1, 1, 1)
+end
+
+--- Render the tile hover highlight overlay.
+function MapTile:renderHighlight()
+    if not self.highlighted then
+        return
+    end
+
+    local oz = FlatExample and 0 or self.oz
+    local lx, ly = self.sx, self.th * 0.5 + self.sy + oz
+    local tx, ty = self.tw * 0.5 + self.sx, self.sy + oz
+    local rx, ry = self.tw + self.sx, self.th * 0.5 + self.sy + oz
+    local bx, by = self.tw * 0.5 + self.sx, self.th + self.sy + oz
+
+    love.graphics.setColor(1, 1, 1, 0.5)
+    love.graphics.polygon('fill', lx, ly, tx, ty, rx, ry, bx, by)
+    love.graphics.setColor(1, 1, 1, 1)
 end
 
 function MapTile:setHighlight()

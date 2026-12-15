@@ -3,7 +3,7 @@ require "map.helpers"
 require "map.isometric_map"
 
 --- Switch to false to use the true height differences case.
-FlatExample = true
+FlatExample = false
 
 --- @type number[][]
 local tiles = FlatExample and {
@@ -106,11 +106,39 @@ function love.update(dt)
   updateCameraMovement(dt)
 end
 
+--- Draws a 3-axis debug gizmo (X/col, Y/row, Z/height) at the map origin.
+local function drawDebugAxes()
+  local ox = gameMap.ox + MAP_TILE_WIDTH * 0.5
+  local oy = gameMap.oy
+  local len = 45
+
+  love.graphics.setLineWidth(2)
+
+  -- X-axis (col, down-right)
+  love.graphics.setColor(1, 0.25, 0.25)
+  love.graphics.line(ox, oy, ox + len, oy + len * 0.5)
+  love.graphics.print("X (col)", ox + len + 4, oy + len * 0.5 - 6)
+
+  -- Y-axis (row, down-left)
+  love.graphics.setColor(0.25, 1, 0.25)
+  love.graphics.line(ox, oy, ox - len, oy + len * 0.5)
+  love.graphics.print("Y (row)", ox - len - 48, oy + len * 0.5 - 6)
+
+  -- Z-axis (height, up)
+  love.graphics.setColor(0.3, 0.65, 1)
+  love.graphics.line(ox, oy, ox, oy - len)
+  love.graphics.print("Z", ox + 4, oy - len - 6)
+
+  love.graphics.setLineWidth(1)
+  love.graphics.setColor(1, 1, 1)
+end
+
 --- Draw on the screen every frame.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()
   love.graphics.push()
   love.graphics.translate(-camera.x, -camera.y)
   gameMap:render()
+  drawDebugAxes()
   love.graphics.pop()
 end
