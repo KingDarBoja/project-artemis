@@ -20,7 +20,6 @@ However, the prototype currently has **several critical runtime and logic bugs**
 | :--- | :--- | :--- |
 | `conf.lua` | Window title (`Project Artemis`), 1280×720, resizable, `t.console = true` | Working |
 | `main.lua` | Entry point: loads sprites, creates 10×10 `IsometricMap`, handles hover & commented camera/debug HUD | Has bugs / WIP |
-| `globals.lua` | Assigns `_G = { love = require("love") }` (currently unreferenced) | Hazard if required |
 | `map/constants.lua` | Global tile dimensions (`MAP_TILE_WIDTH = 100`, `MAP_TILE_HEIGHT = 50`, `MAX_MAP_TILE_HEIGHT = 80`) | Working |
 | `map/helpers.lua` | `ToGridCoordinate(grid, screenX, screenY)` screen-to-grid isometric inverse transform | Partial / flat-only |
 | `map/isometric_map.lua` | `IsometricMap` class: grid storage, tile creation, rendering, getters/setters | **Critical indexing bugs** |
@@ -112,11 +111,11 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.8 Low: `globals.lua` Clobbers `_G` If Required
 
-**Status:** Open
+**Status:** Fixed (deleted the unused runtime global assignment)
 
 - **Location:** `globals.lua` (L1–3).
 - **Details:** `_G = { love = require("love") }` is not marked `---@meta` and is not required anywhere. If ever required, it overwrites the global `_G` table.
-- **Fix:** Delete `globals.lua` or convert it to a proper LuaLS `---@meta` definition file that is never `require`d at runtime.
+- **Fix:** Delete `globals.lua` because it is unused and its runtime assignment overwrites `_G`.
 
 ### 3.9 Low: Commented-Out Camera & Debug HUD Bugs in `main.lua`
 
