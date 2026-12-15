@@ -32,7 +32,7 @@ function IsometricMap:new(grid)
     --- Offset the grid drawing based on the window size (centering in the
     -- process).
     this.ox = love.graphics.getWidth() * 0.5 - this.tileWidth * 0.5
-    this.oy = this.tileHeight
+    this.oy = 0
 
     return this
 end

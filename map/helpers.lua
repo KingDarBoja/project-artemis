@@ -36,8 +36,8 @@ function ToGridCoordinate(grid, screenX, screenY)
 
   -- local x = math.floor((screenX - sx) * adjointD + (screenY - sy + oz) * adjointB)
   -- local y = math.floor((screenX - sx) * adjointC + (screenY - sy + oz) * adjointA)
-  local x = math.floor((screenX - sx) * adjointD + (screenY - sy) * adjointB)
-  local y = math.floor((screenX - sx) * adjointC + (screenY - sy) * adjointA)
+  local x = math.floor((screenX - sx) * adjointD + (screenY - sy) * adjointB) + 1
+  local y = math.floor((screenX - sx) * adjointC + (screenY - sy) * adjointA) + 1
 
   return x, y
 end

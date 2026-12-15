@@ -32,8 +32,8 @@ function MapTile:new(pos, offset, val)
         },
         tw = tw,
         th = th,
-        sx = offset.x + (pos.row - pos.col) * tw * 0.5,
-        sy = offset.y + (pos.row + pos.col) * th * 0.5,
+        sx = offset.x + ((pos.row - 1) - (pos.col - 1)) * tw * 0.5,
+        sy = offset.y + ((pos.row - 1) + (pos.col - 1)) * th * 0.5,
         oz = MAX_MAP_TILE_HEIGHT - tileImage:getHeight(),
     }
 
