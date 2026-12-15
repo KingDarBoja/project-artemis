@@ -8,7 +8,7 @@
         "./types"
     ],
     "Lua.workspace.checkThirdParty": false,
-    "pixelbyte.love2d.path": "/usr/bin/love",
+    "pixelbyte.love2d.path": "love",
     "Lua.runtime.special": {
         "love.filesystem.load": "loadfile"
     },
