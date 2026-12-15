@@ -12,4 +12,9 @@
     "Lua.runtime.special": {
         "love.filesystem.load": "loadfile"
     },
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "file": "./.agents/skills/commit-message/references/commit-skills.md",
+        },
+    ],
 }
