@@ -133,6 +133,16 @@ local function drawDebugAxes()
   love.graphics.setColor(1, 1, 1)
 end
 
+--- Handle window resize events to keep the map centered.
+--- @param w number New window width.
+--- @param h number New window height.
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.resize(w, h)
+  if gameMap then
+    gameMap:recenter(w, h)
+  end
+end
+
 --- Draw on the screen every frame.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()

@@ -104,7 +104,7 @@ However, the prototype currently has **several critical runtime and logic bugs**
 
 ### 3.7 Low: Window Resizing Leaves Map Off-Center
 
-**Status:** Open
+**Status:** Fixed (added `IsometricMap:recenter(width)` and `love.resize(w, h)` handler)
 
 - **Location:** `conf.lua` (L11) and `map/isometric_map.lua` (L34).
 - **Details:** `t.window.resizable = true`, but `ox` is computed once at map creation and baked into every `MapTile.sx`. `love.resize(w, h)` is not implemented.

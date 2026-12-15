@@ -34,8 +34,9 @@ function IsometricMap:new(grid)
 
     --- Offset the grid drawing based on the window size (centering in the
     -- process).
+    local mapHeight = (this.rows + this.columns) * this.tileHeight * 0.5
     this.ox = love.graphics.getWidth() * 0.5 - this.tileWidth * 0.5
-    this.oy = 0
+    this.oy = (love.graphics.getHeight() - mapHeight) * 0.5
 
     return this
 end
@@ -82,6 +83,29 @@ function IsometricMap:render()
 
     if highlightedTile then
         highlightedTile:renderHighlight()
+    end
+end
+
+--- Recenter the map when the window size changes.
+--- @param width? number New window width (defaults to love.graphics.getWidth()).
+--- @param height? number New window height (defaults to love.graphics.getHeight()).
+function IsometricMap:recenter(width, height)
+    local mapHeight = (self.rows + self.columns) * self.tileHeight * 0.5
+    self.ox = (width or love.graphics.getWidth()) * 0.5 - self.tileWidth * 0.5
+    self.oy = ((height or love.graphics.getHeight()) - mapHeight) * 0.5
+
+    if not self.tiles then
+        return
+    end
+
+    for row = 1, self.rows do
+        for col = 1, self.columns do
+            local tile = self.tiles[row][col]
+            if tile then
+                tile.sx = self.ox + ((tile.pos.col - 1) - (tile.pos.row - 1)) * tile.tw * 0.5
+                tile.sy = self.oy + ((tile.pos.col - 1) + (tile.pos.row - 1)) * tile.th * 0.5
+            end
+        end
     end
 end
 
