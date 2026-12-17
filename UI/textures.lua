@@ -1,21 +1,23 @@
-TileTextures = {
-    ["grid"] = nil
+--- @class Textures
+--- @field TileTextures table<string, love.Image?>
+--- @field TileQuads table<string, love.Quad[]?>
+--- @field TileSprites love.Image[]
+local Textures = {
+    TileTextures = {
+        ["grid"] = nil,
+    },
+    TileQuads = {
+        ["grid"] = nil,
+    },
+    TileSprites = {},
 }
-TileQuads = {
-    ["grid"] = nil
-}
-
-function LoadTextures()
-    TileTextures["grid"] = love.graphics.newImage("assets/textures/tilesheet01.png")
-    TileQuads["grid"] = CreateQuads(TileTextures["grid"], 64, 64)
-end
 
 --- Compute the texture image to split each "tile" into its own.
 --- @param texture love.Image
 --- @param tileWidth integer
 --- @param tileHeight integer
 --- @return love.Quad[] # The quads
-function CreateQuads(texture, tileWidth, tileHeight)
+function Textures.createQuads(texture, tileWidth, tileHeight)
     if tileWidth <= 0 then
         error("Invalid tile width")
     elseif tileHeight <= 0 then
@@ -44,14 +46,22 @@ function CreateQuads(texture, tileWidth, tileHeight)
     return quads
 end
 
---- @type love.Image[]
-TileSprites = {}
+--- Load the tilesheet and generate 64x64 quads.
+function Textures.loadTextures()
+    local image = love.graphics.newImage("assets/textures/tilesheet01.png")
+    Textures.TileTextures["grid"] = image
+    Textures.TileQuads["grid"] = Textures.createQuads(image, 64, 64)
+end
 
-function LoadTileSprites()
+--- Load individual tile sprites (`tile-0.png` .. `tile-34.png`) into `Textures.TileSprites`.
+function Textures.loadTileSprites()
+    Textures.TileSprites = {}
     for i = 0, 34 do
         local filename = string.format("assets/textures/tilemap/tile-%d.png", i)
         local newTile = love.graphics.newImage(filename)
 
-        table.insert(TileSprites, newTile)
+        table.insert(Textures.TileSprites, newTile)
     end
 end
+
+return Textures

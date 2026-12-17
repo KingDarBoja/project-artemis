@@ -1,5 +1,5 @@
-require 'map.constants'
-require 'map.isometric_tile'
+local Constants = require('map.constants')
+local MapTile = require('map.isometric_tile')
 
 --- @class IsometricMap Represents a 2D isometric tile map with a raw grid and rendered tile instances.
 --- @field grid integer[][] The raw 2D matrix of 0-based tile IDs (indexed `[row][col]`).
@@ -9,13 +9,15 @@ require 'map.isometric_tile'
 --- @field tileHeight number The fixed isometric tile height in pixels (`MAP_TILE_HEIGHT`).
 --- @field ox number The horizontal screen origin offset in pixels.
 --- @field oy number The vertical screen origin offset in pixels.
+--- @field flatMode boolean When true, renders tiles without `oz` height offsets.
 --- @field tiles MapTile[][]? The rendered `MapTile` instances, populated by `createTiles()`.
-IsometricMap = {}
+local IsometricMap = {}
 
 --- Create a new "IsometricMap" object by using metatable.
---- @param grid number[][] The raw tiles 2D array with zeros and ones.
+--- @param grid integer[][] The raw tiles 2D array with 0-based tile IDs.
+--- @param flatMode? boolean Optional flag to disable height offsets (default `false`).
 --- @return IsometricMap # The new "IsometricMap" object.
-function IsometricMap:new(grid)
+function IsometricMap:new(grid, flatMode)
     assert(type(grid) == "table" and #grid > 0 and type(grid[1]) == "table" and #grid[1] > 0,
         "IsometricMap:new requires a non-empty 2D grid")
 
@@ -36,8 +38,9 @@ function IsometricMap:new(grid)
         grid = grid,
         rows = rows,
         columns = columns,
-        tileWidth = MAP_TILE_WIDTH,
-        tileHeight = MAP_TILE_HEIGHT,
+        tileWidth = Constants.MAP_TILE_WIDTH,
+        tileHeight = Constants.MAP_TILE_HEIGHT,
+        flatMode = flatMode and true or false,
     }
 
     setmetatable(this, self)
@@ -89,7 +92,7 @@ function IsometricMap:render()
         for col = 1, self.columns do
             local tile = self:getTile(row, col)
             if tile then
-                tile:render()
+                tile:render(self.flatMode)
                 if tile.highlighted then
                     highlightedTile = tile
                 end
@@ -98,7 +101,7 @@ function IsometricMap:render()
     end
 
     if highlightedTile then
-        highlightedTile:renderHighlight()
+        highlightedTile:renderHighlight(self.flatMode)
     end
 end
 
@@ -173,3 +176,5 @@ function IsometricMap:getTile(row, col)
     end
     return self.tiles[row][col]
 end
+
+return IsometricMap

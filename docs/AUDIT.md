@@ -125,9 +125,7 @@ These are not confirmed runtime bugs in the shipped project, but they are the hi
 
 ### 5.1 Global Namespace Pollution
 
-`IsometricMap`, `MapTile`, `TileSprites`, `TileTextures`, `TileQuads`, `LoadTileSprites`, `ToGridCoordinate`, `FlatExample`, and `MAP_TILE_*` are globals. This makes load order and test isolation fragile.
-
-Prefer modules that return local tables and pass dependencies explicitly.
+**Status:** Fixed (all modules now return local tables via `require()` with explicit dependencies; `FlatExample` moved to local `flatMode` on `IsometricMap`)
 
 ### 5.2 Debug Rendering Is Always Enabled
 

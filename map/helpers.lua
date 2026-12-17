@@ -1,4 +1,6 @@
-require 'map.constants'
+local Constants = require('map.constants')
+
+local Helpers = {}
 
 --- Convert from the mouse screen coordinates into the grid tile coordinates.
 --- @param grid IsometricMap The isometric map instance.
@@ -8,11 +10,11 @@ require 'map.constants'
 --- @param cameraY? number Optional camera Y offset (default 0).
 --- @return integer x # The cartesian X coordinates.
 --- @return integer y # The cartesian Y coordinates.
-function ToGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
+function Helpers.toGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
   local worldX = screenX + (cameraX or 0)
   local worldY = screenY + (cameraY or 0)
 
-  if not FlatExample and grid.tiles then
+  if not grid.flatMode and grid.tiles then
     local hw = grid.tileWidth * 0.5
     local hh = grid.tileHeight * 0.5
 
@@ -37,10 +39,10 @@ function ToGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
   local j_y = 0.5
 
   --- Multiply the map tile height by two as the ratio with the width is the half.
-  local a = i_x * 0.5 * MAP_TILE_WIDTH
-  local b = j_x * 0.5 * MAP_TILE_WIDTH
-  local c = i_y * 0.5 * MAP_TILE_HEIGHT * 2
-  local d = j_y * 0.5 * MAP_TILE_HEIGHT * 2
+  local a = i_x * 0.5 * Constants.MAP_TILE_WIDTH
+  local b = j_x * 0.5 * Constants.MAP_TILE_WIDTH
+  local c = i_y * 0.5 * Constants.MAP_TILE_HEIGHT * 2
+  local d = j_y * 0.5 * Constants.MAP_TILE_HEIGHT * 2
 
   --- The determinant of the matrix.
   local determinant = (1 / ((a * d) - (b * c)))
@@ -60,3 +62,5 @@ function ToGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
 
   return row, col
 end
+
+return Helpers

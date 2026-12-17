@@ -1,12 +1,13 @@
-require "UI.textures"
-require "map.helpers"
-require "map.isometric_map"
+local Constants = require("map.constants")
+local Textures = require("UI.textures")
+local Helpers = require("map.helpers")
+local IsometricMap = require("map.isometric_map")
 
---- Switch to false to use the true height differences case.
-FlatExample = false
+--- Switch to true to render a flat grid without height differences.
+local flatExample = false
 
---- @type number[][]
-local tiles = FlatExample and {
+--- @type integer[][]
+local tiles = flatExample and {
   --- Flat surface example
   { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
   { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -50,7 +51,7 @@ local prevTile = nil
 --- Updates the hovered tile highlight based on the mouse position and camera offset.
 local function updateTileHover()
   local mouseX, mouseY = love.mouse.getPosition()
-  local tileX, tileY = ToGridCoordinate(gameMap, mouseX, mouseY, camera.x, camera.y)
+  local tileX, tileY = Helpers.toGridCoordinate(gameMap, mouseX, mouseY, camera.x, camera.y)
 
   local currentTile = gameMap:getTile(tileX, tileY)
   if currentTile ~= prevTile then
@@ -87,10 +88,10 @@ function love.load()
   love.graphics.setDefaultFilter('nearest', 'nearest')
 
   --- Load tile textures after setting the default filter.
-  LoadTileSprites()
+  Textures.loadTileSprites()
 
   --- Create the map and initialize grid tile images.
-  gameMap = IsometricMap:new(tiles)
+  gameMap = IsometricMap:new(tiles, flatExample)
   gameMap:createTiles()
 
   -- Set default background color to #282d34 (40, 45, 52).
@@ -108,7 +109,7 @@ end
 
 --- Draws a 3-axis debug gizmo (X/col, Y/row, Z/height) at the map origin.
 local function drawDebugAxes()
-  local ox = gameMap.ox + MAP_TILE_WIDTH * 0.5
+  local ox = gameMap.ox + Constants.MAP_TILE_WIDTH * 0.5
   local oy = gameMap.oy
   local len = 45
 
