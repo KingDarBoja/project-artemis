@@ -1,21 +1,18 @@
 # Project Artemis — Codebase Audit
 
-**Date:** 2026-12-15
-**Engine / Language:** LÖVE / Lua (LuaJIT)
-**Scope:** Entire repository, including runtime Lua, configuration, editor settings, documentation, and shipped assets
+**Date:** 2026-12-16  
+**Engine / Language:** LÖVE / Lua (LuaJIT)  
+**Scope:** Entire repository, including `src/`, `tests/`, root entry points, configuration, documentation, and shipped assets
 
 ---
 
 ## 1. Executive Summary
 
-Project Artemis is a small LÖVE isometric-map prototype. The shipped 10×10 map now uses 1-based Lua indexing, loads textures after the nearest-neighbor filter is configured, supports camera-aware mouse picking, clears hover outside the map, and recenters on resize.
+Project Artemis is a modular LÖVE isometric-map prototype organized under `src/` (`core`, `world`, `ui`, `gameplay`) with a mirrored headless unit test suite in `tests/`.
 
-The current project has **two confirmed bugs**:
+All previously reported defects and Phase 1 architecture/maintainability items—including ragged/sparse grid validation, the explicit grid-only API, module isolation, `F3` debug overlay toggling, packed `SpriteBatch` atlas rendering, sprite bounds validation, LuaCATS annotations, and automated unit tests (`22 passed, 0 failed` via `lovec . --test`)—are now resolved.
 
-1. `IsometricMap:new()` accepts ragged grids, which can crash tile creation or silently truncate data.
-2. `IsometricMap:setTileValue()` updates the raw grid but leaves the existing `MapTile` image and value unchanged, so a live map can display stale tiles.
-
-The current project also has architectural risks rather than additional confirmed runtime defects: global namespace pollution, debug rendering on every tile, and per-tile image draws.
+There are **no confirmed open bugs** in the current codebase. The prototype is ready to advance to Phase 2+ (camera zoom, lunar terrain/building placement, and city-builder simulation).
 
 ---
 
@@ -23,204 +20,110 @@ The current project also has architectural risks rather than additional confirme
 
 | Path | Purpose | Current state |
 | :--- | :--- | :--- |
-| `conf.lua` | LÖVE window configuration | Working |
-| `main.lua` | Entry point, map setup, camera input, hover, resize, debug axes | Working for the shipped grid |
-| `map/constants.lua` | Tile dimensions and maximum tile height | Working |
-| `map/helpers.lua` | Screen-to-grid conversion | Working for shipped examples |
-| `map/isometric_map.lua` | Map construction, tile storage, rendering, recentering, and mutation APIs | Two confirmed bugs |
-| `map/isometric_tile.lua` | Tile image, position, height offset, highlight, and debug rendering | Working; debug drawing is always enabled |
-| `UI/textures.lua` | Loads 35 individual tile images and unused spritesheet helpers | Working; duplicate loading is not guarded |
+| `conf.lua` | LÖVE window configuration and `--test` headless mode | Working |
+| `main.lua` | Thin entry point wiring LÖVE callbacks to `Camera`, `IsometricMap`, `Maps`, and `DebugOverlay` | Working |
+| `src/core/constants.lua` | Tile dimensions (`MAP_TILE_WIDTH`, `MAP_TILE_HEIGHT`, `MAX_MAP_TILE_HEIGHT`) | Working |
+| `src/core/assets.lua` | Packed tilemap atlas (`tilemap_atlas.png`) and quad loader (`loadTileAtlas`) | Working; idempotent |
+| `src/core/camera.lua` | `Camera` class: WASD panning, `attach`/`detach`, `screenToWorld`/`worldToScreen` | Working |
+| `src/world/isometric_map.lua` | `IsometricMap`: grid validation, `SpriteBatch` rendering, recentering, grid-only & tile APIs | Working |
+| `src/world/isometric_tile.lua` | `MapTile`: atlas quad, `oz` height offset, explicit highlight, debug rendering | Working |
+| `src/world/isometric_math.lua` | `Helpers.toGridCoordinate()`: flat matrix inverse and height-aware diamond hit-testing | Working |
+| `src/world/maps.lua` | Named map presets (`flat_plains`, `pikuma_heights`) | Working |
+| `src/ui/debug_overlay.lua` | `DebugOverlay.drawAxes()` 3-axis gizmo aligned with tile `[1, 1]` `oz` | Working |
+| `src/gameplay/` | Placeholder for future lunar building, resource, and simulation modules | Scaffolded |
+| `tests/` | Mirrored headless unit test suite (`tests/core`, `tests/world`, `tests/ui`) | 22/22 passing via `lovec . --test` |
 | `types/love-conf.lua` | LuaLS configuration metadata | Editor support |
-| `assets/textures/` | 35 tile PNGs plus a spritesheet and grass/sand/water images | Prototype art |
-| `README.md` | Setup and resource links | Setup is accurate; tutorial links describe future/alternate approaches |
+| `assets/textures/` | Packed `tilemap_atlas.png` plus original `tile-0.png`..`tile-34.png` and prototype art | Prototype art |
+| `README.md` | Setup, execution (`love .`), and test (`lovec . --test`) instructions | Accurate |
 
 ---
 
-## 3. Confirmed Bugs
+## 3. Confirmed Open Bugs
 
-### 3.1 High: Ragged Grids Are Accepted
-
-**Status:** Fixed (`IsometricMap:new()` validates every row is a table of length `#grid[1]` with no `nil` holes)
-
-**Location:** `map/isometric_map.lua`, `IsometricMap:new()` and `createTiles()`
-
-`IsometricMap:new()` validates only that the outer grid and first row are non-empty:
-
-```lua
-assert(type(grid) == "table" and #grid > 0 and
-    type(grid[1]) == "table" and #grid[1] > 0, ...)
-```
-
-It does not verify that every row is a table with the same length. `columns` is set from `#grid[1]`, then `createTiles()` assumes every row has that many values.
-
-#### Impact of Ragged Grids
-
-- A shorter row makes `getTileValue()` return `-1`, which is then used as an index into `TileSprites`; `MapTile:new()` attempts to call `getHeight()` on `nil` and crashes.
-- A longer row is silently truncated to the first row's width.
-- A row with a hole may produce undefined `#` behavior and inconsistent tile creation.
-
-#### Fix of Ragged Grids
-
-Validate the complete grid in `new()`:
-
-- Every row must be a table.
-- Every row must have the same length as `grid[1]`.
-- The grid must be rectangular and non-empty.
-
-Reject invalid grids with an explicit assertion or error before creating the map.
-
----
-
-### 3.2 High: `setTileValue()` Leaves the Rendered Tile Stale
-
-**Status:** Fixed (refactored to an explicit grid-only API: `getGridValue()` / `setGridValue()` operate strictly on `self.grid`, while `getTile()` / `setTile()` operate on `self.tiles`)
-
-**Location:** `map/isometric_map.lua`, `IsometricMap:setTileValue()`; `map/isometric_tile.lua`, `MapTile:updateValue()`
-
-`setTileValue(x, y, tileType)` changes only `self.grid[x][y]`:
-
-```lua
-self.grid[x][y] = tileType
-```
-
-It does not update `self.tiles[x][y]`, even though `IsometricMap:render()` renders the `MapTile` object. `MapTile:updateValue()` exists, but `setTileValue()` never calls it.
-
-#### Impact of Stale Tiles
-
-After a map has been created, a caller can change `getTileValue()` and the backing grid while the screen continues showing the old tile image. The public mutation API therefore has different behavior depending on whether it is called before or after `createTiles()`.
-
-#### Fix of Stale Tiles
-
-When `self.tiles` exists, update the corresponding `MapTile` after changing the grid:
-
-- Convert the raw 0-based tile type to the 1-based `TileSprites` index (`tileType + 1`).
-- Call `tile:updateValue(tileType + 1)`.
-- Preserve the current behavior for calls made before `createTiles()`.
-
-Alternatively, make the API explicitly grid-only and rename it, but the current name and existing API surface imply that it updates the tile.
+**None.** All confirmed defects from prior audits have been resolved and moved to Section 4.
 
 ---
 
 ## 4. Previously Reported Defects — Current Status
 
-The previous audit's fixes are present in the current project:
+All previously reported bugs and Phase 1 architecture/maintainability items are resolved in the current codebase:
 
-- 1-based indexing is used consistently in `IsometricMap`, `MapTile`, and `ToGridCoordinate`.
-- `rows` comes from `#grid`, and `columns` comes from `#grid[1]`.
-- `LoadTileSprites()` runs inside `love.load()` after `setDefaultFilter('nearest', 'nearest')`.
-- `getTile()` returns `nil` outside the grid, and hover updates guard against `nil`.
-- `ToGridCoordinate()` accepts camera offsets and performs tile diamond hit-testing for the height example.
-- `setHighlight()` accepts an explicit boolean.
-- `IsometricMap:recenter()` and `love.resize()` keep the map centered horizontally (`ox`) and vertically (`oy`).
-- The obsolete runtime `_G` overwrite file is no longer present.
-- The obsolete commented-out camera/debug code has been replaced.
+### Bugfixes
 
-These fixes should remain regression-tested when the map APIs are changed.
+- **1-based indexing:** Used consistently across `IsometricMap`, `MapTile`, and `Helpers.toGridCoordinate()`.
+- **Grid dimensions:** `rows` comes from `#grid` and `columns` from `#grid[1]` in `IsometricMap:new()`.
+- **Ragged & sparse grid validation:** `IsometricMap:new()` validates that every row is a table of length `#grid[1]` with no `nil` holes, rejecting invalid grids before tile creation.
+- **Explicit grid-only API:** Replaced ambiguous `getTileValue()` / `setTileValue()` with grid-only `getGridValue()` / `setGridValue()` operating strictly on `self.grid`, while `getTile()` / `setTile()` operate on `self.tiles`.
+- **Texture filter timing:** `Textures.loadTileAtlas()` runs inside `love.load()` after `setDefaultFilter('nearest', 'nearest')`.
+- **Out-of-bounds hover:** `getTile()` returns `nil` outside the grid, and `updateTileHover()` guards against `nil`.
+- **Camera & height-aware picking:** `Helpers.toGridCoordinate()` accepts `cameraX, cameraY` offsets and performs front-to-back diamond hit-testing with `oz` when `flatMode` is `false`.
+- **Explicit highlight state:** `MapTile:setHighlight(enabled)` accepts an explicit boolean, and highlights render in a post-render pass on top of terrain.
+- **Window resize recentering:** `IsometricMap:recenter()` and `love.resize()` keep the map centered horizontally (`ox`) and vertically (`oy`).
+- **Removed dead/unsafe files:** Obsolete runtime `_G` overwrite file and commented-out camera/debug code have been removed.
+
+### Architecture & Maintainability
+
+- **Modular `src/` layout & zero globals:** Code is organized under `src/core/`, `src/world/`, `src/ui/`, and `src/gameplay/`; all modules return local tables via `require()` with explicit dependencies (`flatMode` stored on `IsometricMap`).
+- **Extracted `Camera`, `Maps`, and `DebugOverlay`:** Camera controls live in `src/core/camera.lua`, named map presets in `src/world/maps.lua`, and the 3-axis gizmo in `src/ui/debug_overlay.lua`.
+- **Toggleable debug rendering:** `MapTile:renderDebug()` and `DebugOverlay.drawAxes()` are gated behind `debugMode` (toggled with `F3`) and include `oz` alignment for labels and axes.
+- **Batched terrain rendering:** `tile-0.png`..`tile-34.png` are packed into `assets/textures/tilemap_atlas.png` (preserving original files), and `IsometricMap` renders terrain in a single `SpriteBatch` draw call.
+- **Clean asset pipeline:** Removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua` and guarded `loadTileAtlas()` against duplicate loads.
+- **Sprite bounds validation:** `MapTile:new()` and `MapTile:updateValue()` assert that the resolved quad in `Textures.TileAtlasQuads` is non-nil.
+- **Automated unit tests:** Added a headless unit test suite in `tests/` mirroring `src/` (`tests/core`, `tests/world`, `tests/ui`), runnable via `lovec . --test` (`22 passed, 0 failed`).
+- **LuaCATS documentation:** Added `@class`, `@field`, `@param`, `@return`, and `@type` annotations across all source files.
 
 ---
 
-## 5. Architecture and Maintainability Observations
+## 5. Remaining Architecture & Maintainability Opportunities
 
-These are not confirmed runtime bugs in the shipped project, but they are the highest-value follow-up work.
+These are not defects in the current 10×10 prototype, but recommended improvements as the project scales:
 
-### 5.1 Global Namespace Pollution
-
-**Status:** Fixed (all modules now return local tables via `require()` with explicit dependencies; `FlatExample` moved to local `flatMode` on `IsometricMap`)
-
-### 5.2 Debug Rendering Is Always Enabled
-
-**Status:** Fixed (debug overlays separated into `MapTile:renderDebug()` and `drawDebugAxes()`, gated behind `debugMode` toggled via `F3`, with `oz` applied to tile labels and the axis gizmo)
-
-### 5.3 Per-Tile Image Draws
-
-**Status:** Fixed (packed `tile-0.png`..`tile-34.png` into `assets/textures/tilemap_atlas.png` while preserving original files, and updated `IsometricMap` to render terrain in a single `SpriteBatch` draw call)
-
-### 5.4 Unused Spritesheet Helpers & Unguarded Sprite Loading
-
-**Status:** Fixed (removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua`; guarded `loadTileAtlas()` against duplicate loads)
-
-### 5.5 Missing Sprite Bounds Validation in `MapTile`
-
-**Status:** Fixed (`MapTile:new()` and `MapTile:updateValue()` now assert that the resolved quad is non-nil)
-
-### 5.6 No Automated Tests
-
-**Status:** Fixed (added headless unit test suite in `tests/` runnable via `lovec . --test` / `love . --test`, covering rectangular/ragged grids, grid-only API, 1-based bounds, flat and `oz` coordinate conversion, `recenter()`, `Camera`, and `Maps`)
+1. **Camera Zoom & World Bounds:** `Camera` currently supports WASD panning; adding mouse-wheel zoom (with `screenToWorld` / `worldToScreen` scaling) and optional map-bounds clamping will be needed for larger lunar maps.
+2. **Linting, Formatting & CI:** Adding `luacheck`, `StyLua`, and a GitHub Actions workflow running `lovec . --test` on push/PR will keep code style and regressions enforced automatically.
+3. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
 
 ---
 
 ## 6. Readiness Assessment
 
-The prototype is suitable for continued engine experimentation, but it is not yet a stable foundation for a larger city-builder:
+Phase 1 (Core Engine Stabilization) is complete, and the prototype provides a solid foundation for city-builder development:
 
-- Core isometric projection and tile rendering are understandable and usable.
-- The shipped 10×10 grid runs with the prior indexing/filter/hover fixes.
-- Public map mutation APIs need consistency.
-- Grid input validation is incomplete.
-- Camera, input, simulation, UI, and map data remain coupled in `main.lua`.
-- The project has no automated regression coverage.
-
-Before adding buildings or simulation, fix the two confirmed bugs and introduce focused tests around map construction and mutation.
+- Core isometric projection, `SpriteBatch` terrain rendering, and `oz` height-aware picking are tested and working.
+- Ragged/sparse grid validation and explicit grid-only vs. `MapTile` APIs are in place.
+- Domain modules are cleanly separated under `src/` (`core`, `world`, `ui`, `gameplay`) with full LuaCATS annotations.
+- Debug overlays (`F3`) are decoupled from terrain rendering.
+- Headless regression coverage (`22 passed, 0 failed`) runs in one command via `lovec . --test`.
 
 ---
 
-## 7. Readiness & Roadmap for a Moon Exploration City-Builder
+## 7. Roadmap for a Moon Exploration City-Builder
 
-The long-term goal is to evolve this basic isometric prototype into a Moon Exploration City-Builder. The roadmap below is ordered by dependency: stabilize the existing engine first, then add camera and input systems, then introduce lunar terrain and buildings, and finally build the simulation and player-facing UI.
+### Phase 1: Stabilize the Core Engine *(Completed)*
 
-### Phase 1: Stabilize the Core Engine
-
-- Fix ragged-grid validation and make `setTileValue()` update rendered tiles consistently.
-- Add focused regression tests for map construction, mutation, bounds, coordinate conversion, and resize behavior.
-- Standardize the project on 1-based indexing and explicit rectangular-grid rules.
-- Modularize the code so map, tile, texture, input, camera, and UI dependencies are explicit instead of relying on globals.
-- Separate debug overlays from normal tile rendering behind a debug toggle.
+- Ragged/sparse grid validation and explicit grid-only vs. tile APIs.
+- Modular `src/` layout, `Camera`, `Maps`, and `DebugOverlay` extraction.
+- `F3` debug overlay toggle, `SpriteBatch` atlas rendering, and LuaCATS annotations.
+- Mirrored headless unit test suite (`tests/`).
 
 ### Phase 2: Camera, Input & Map Scale
 
-- Implement a dedicated camera module with smooth WASD or middle-mouse panning, mouse-wheel zoom, and `screenToWorld` / `worldToScreen` transforms.
-- Keep camera transforms in one place so hover picking, placement previews, and debug drawing use the same coordinate system.
-- Add a debug toggle, such as `F3`, for tile coordinates, outlines, and camera information.
-- Replace individual tile image draws with a sprite batch or chunked renderer before increasing the map beyond 10×10.
-- Support rectangular maps and validate all map dimensions before tile creation.
+- Add mouse-wheel zoom and middle-mouse drag panning to `Camera`, keeping `screenToWorld` / `worldToScreen` consistent for hover picking and placement previews.
+- Add optional chunked `SpriteBatch` rendering with frustum culling if maps scale beyond 64×64.
 
-### Phase 3: Lunar Terrain & Building System
+### Phase 3: Lunar Terrain & Building System (`src/gameplay/`)
 
-- Separate terrain data from placed structures:
-  - Terrain type, such as regolith, crater rim, basalt mare, or permanently shadowed ice crater.
-  - Elevation and buildability.
-  - Optional building instance and building footprint.
-- Add a data-driven building registry for lunar structures such as habitats, solar arrays, oxygen extractors, water-ice miners, regolith refiners, landing pads, and rover depots.
-- Add placement previews with valid/invalid tinting, footprint checks, and click-to-build behavior.
-- Add right-click cancellation and clear selection or placement state when the pointer leaves the map.
-- Keep building data and rendering separate so buildings can be added without changing core tile logic.
+- Separate terrain data (regolith, crater rim, basalt mare, permanently shadowed ice crater, elevation, buildability) from placed structures (`building` instance, footprint).
+- Add a data-driven building registry for lunar structures (habitats, solar arrays, oxygen extractors, water-ice miners, regolith refiners, landing pads, rover depots).
+- Add placement previews with valid/invalid tinting, footprint checks, click-to-build, and right-click cancellation.
 
-### Phase 4: City-Builder Simulation Loop
+### Phase 4: City-Builder Simulation Loop (`src/gameplay/`)
 
-- Decouple simulation ticks from frame rendering with a fixed-timestep loop.
-- Add pause and simulation-speed controls, such as 1×, 2×, and 4×.
-- Track lunar resources and life-support values, including power, oxygen, water, regolith/metals, storage, and colonists.
-- Add a day/night or solar-cycle model so power production changes over time.
-- Add optional power and pipe connectivity, either through adjacency or radius-based coverage from hubs and substations.
-- Add production, consumption, and storage calculations using explicit simulation steps so they can be tested independently.
+- Decouple simulation ticks from frame rendering with a fixed-timestep loop and pause / 1× / 2× / 4× speed controls.
+- Track lunar resources and life-support values: Power (kW), Oxygen ($O_2$), Water ($H_2O$), Regolith/Metals, storage, and Colonists.
+- Add a lunar day/night solar-cycle model and optional power/pipe connectivity.
 
-### Phase 5: UI, Persistence & Polish
+### Phase 5: UI, Persistence & Polish (`src/ui/`)
 
-- Add a top resource bar, bottom build toolbar, selected-tile/building inspector, and pause/speed controls.
-- Add build-category filtering and keyboard shortcuts for common actions.
-- Serialize map seed/grid, terrain elevations, buildings, resource state, and simulation time through `love.filesystem`.
-- Add save/load validation and migration so older save files fail safely.
-- Replace prototype grass/sand/water art with lunar palettes and crater textures.
-- Add dust particles, ambient lighting, and visual feedback for power, oxygen, water, and structural status.
-
-### Recommended First Milestone
-
-The next practical milestone should be a tested, modular 10×10 map with:
-
-- Validated rectangular grid input.
-- Consistent tile mutation.
-- A dedicated camera and shared coordinate transforms.
-- A debug toggle.
-- A placement-preview API that can eventually host lunar buildings.
-
-That milestone will establish a stable engine foundation before the Moon economy and city-builder systems are introduced.
+- Add a top resource bar, bottom build toolbar, selected-tile/building inspector, and speed controls.
+- Serialize map seed/grid, terrain elevations, buildings, resource state, and simulation time via `love.filesystem`.
+- Replace prototype grass/sand/water art with lunar regolith palettes, crater textures, dust particles, and status indicators.
