@@ -27,79 +27,79 @@ local prevTile = nil
 
 --- Updates the hovered tile highlight based on the mouse position and camera transform.
 local function updateTileHover()
-  local mouseX, mouseY = love.mouse.getPosition()
-  local worldX, worldY = camera:screenToWorld(mouseX, mouseY)
-  local tileX, tileY = Helpers.toGridCoordinate(gameMap, worldX, worldY)
+    local mouseX, mouseY = love.mouse.getPosition()
+    local worldX, worldY = camera:screenToWorld(mouseX, mouseY)
+    local tileX, tileY = Helpers.toGridCoordinate(gameMap, worldX, worldY)
 
-  local currentTile = gameMap:getTile(tileX, tileY)
-  if currentTile ~= prevTile then
-    if prevTile then
-      prevTile:setHighlight(false)
-    end
+    local currentTile = gameMap:getTile(tileX, tileY)
+    if currentTile ~= prevTile then
+        if prevTile then
+            prevTile:setHighlight(false)
+        end
 
-    if currentTile then
-      currentTile:setHighlight(true)
+        if currentTile then
+            currentTile:setHighlight(true)
+        end
+        prevTile = currentTile
     end
-    prevTile = currentTile
-  end
 end
 
 --- Configure camera world bounds around the current map and window dimensions.
 --- @param width? number Window width in pixels (defaults to `love.graphics.getWidth()`).
 --- @param height? number Window height in pixels (defaults to `love.graphics.getHeight()`).
 local function updateCameraBounds(width, height)
-  local w = width or love.graphics.getWidth()
-  local h = height or love.graphics.getHeight()
-  local minX, minY, maxX, maxY = gameMap:getWorldBounds()
-  camera:setBounds(minX - w * 0.5, minY - h * 0.5, maxX - w * 0.5, maxY - h * 0.5)
+    local w = width or love.graphics.getWidth()
+    local h = height or love.graphics.getHeight()
+    local minX, minY, maxX, maxY = gameMap:getWorldBounds()
+    camera:setBounds(minX - w * 0.5, minY - h * 0.5, maxX - w * 0.5, maxY - h * 0.5)
 end
 
 --- One-time setup of the game.
 --- @param args? string[] Command-line arguments passed by LÖVE.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.load(args)
-  for _, v in ipairs(args or {}) do
-    if v == "--test" then
-      local passed = require("tests.run_tests")
-      love.event.quit(passed and 0 or 1)
-      return
+    for _, v in ipairs(args or {}) do
+        if v == "--test" then
+            local passed = require("tests.run_tests")
+            love.event.quit(passed and 0 or 1)
+            return
+        end
     end
-  end
 
-  love.graphics.setDefaultFilter('nearest', 'nearest')
+    love.graphics.setDefaultFilter("nearest", "nearest")
 
-  --- Load packed tilemap atlas after setting the default filter.
-  Textures.loadTileAtlas()
+    --- Load packed tilemap atlas after setting the default filter.
+    Textures.loadTileAtlas()
 
-  --- Load the selected map preset and initialize grid tile images.
-  local preset = Maps.get(selectedMap)
-  gameMap = IsometricMap:new(preset.grid, preset.flatMode)
-  gameMap:createTiles()
-  updateCameraBounds()
-  love.window.setTitle("Project Artemis — " .. preset.name)
+    --- Load the selected map preset and initialize grid tile images.
+    local preset = Maps.get(selectedMap)
+    gameMap = IsometricMap:new(preset.grid, preset.flatMode)
+    gameMap:createTiles()
+    updateCameraBounds()
+    love.window.setTitle("Project Artemis — " .. preset.name)
 
-  -- Set default background color to #282d34 (40, 45, 52).
-  local r, g, b = love.math.colorFromBytes(40, 45, 52)
-  love.graphics.setBackgroundColor(r, g, b)
+    -- Set default background color to #282d34 (40, 45, 52).
+    local r, g, b = love.math.colorFromBytes(40, 45, 52)
+    love.graphics.setBackgroundColor(r, g, b)
 end
 
 --- Manage the game state frame-to-frame.
 --- @param dt number Time since the last update in seconds.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.update(dt)
-  updateTileHover()
-  camera:update(dt)
+    updateTileHover()
+    camera:update(dt)
 end
 
 --- Handle key press events (`F3` toggles debug overlays, `backspace` resets camera view).
 --- @param key love.KeyConstant Pressed key name.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.keypressed(key)
-  if key == "f3" then
-    debugMode = not debugMode
-  elseif key == "backspace" then
-    camera:reset()
-  end
+    if key == "f3" then
+        debugMode = not debugMode
+    elseif key == "backspace" then
+        camera:reset()
+    end
 end
 
 --- Handle mouse wheel events to zoom the camera around the cursor.
@@ -107,10 +107,10 @@ end
 --- @param y number Vertical wheel movement (positive zooms in, negative zooms out).
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.wheelmoved(_x, y)
-  if y ~= 0 then
-    local mouseX, mouseY = love.mouse.getPosition()
-    camera:zoomBy(y, mouseX, mouseY)
-  end
+    if y ~= 0 then
+        local mouseX, mouseY = love.mouse.getPosition()
+        camera:zoomBy(y, mouseX, mouseY)
+    end
 end
 
 --- Handle window resize events to keep the map centered.
@@ -118,19 +118,19 @@ end
 --- @param h number New window height.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.resize(w, h)
-  if gameMap then
-    gameMap:recenter(w, h)
-    updateCameraBounds(w, h)
-  end
+    if gameMap then
+        gameMap:recenter(w, h)
+        updateCameraBounds(w, h)
+    end
 end
 
 --- Draw on the screen every frame.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()
-  camera:attach()
-  gameMap:render(debugMode)
-  if debugMode then
-    DebugOverlay.drawAxes(gameMap)
-  end
-  camera:detach()
+    camera:attach()
+    gameMap:render(debugMode)
+    if debugMode then
+        DebugOverlay.drawAxes(gameMap)
+    end
+    camera:detach()
 end

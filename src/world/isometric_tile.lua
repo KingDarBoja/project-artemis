@@ -1,5 +1,5 @@
-local Constants = require('src.core.constants')
-local Textures = require('src.core.assets')
+local Constants = require("src.core.constants")
+local Textures = require("src.core.assets")
 
 --- @class MapTile Represents a single rendered isometric tile on the map.
 --- @field tValue integer The 1-based `TileAtlasQuads` index used to render this tile.
@@ -75,11 +75,11 @@ function MapTile:renderDebug(flatMode)
 
     --- Draw the tile coordinate (row, col) aligned with the tile's vertical offset.
     love.graphics.printf(
-        string.format('[%d, %d]', self.pos.row, self.pos.col),
+        string.format("[%d, %d]", self.pos.row, self.pos.col),
         self.sx,
         self.sy + oz,
         Constants.MAP_TILE_WIDTH,
-        'center',
+        "center",
         nil,
         nil,
         nil,
@@ -94,7 +94,7 @@ function MapTile:renderDebug(flatMode)
 
     --- Draw the tile outline.
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.polygon('line', lx, ly, tx, ty, rx, ry, bx, by)
+    love.graphics.polygon("line", lx, ly, tx, ty, rx, ry, bx, by)
 
     --- Draw the tile vertices.
     love.graphics.setColor(1, 0, 0)
@@ -120,7 +120,7 @@ function MapTile:renderHighlight(flatMode)
     local bx, by = self.tw * 0.5 + self.sx, self.th + self.sy + oz
 
     love.graphics.setColor(1, 1, 1, 0.5)
-    love.graphics.polygon('fill', lx, ly, tx, ty, rx, ry, bx, by)
+    love.graphics.polygon("fill", lx, ly, tx, ty, rx, ry, bx, by)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
