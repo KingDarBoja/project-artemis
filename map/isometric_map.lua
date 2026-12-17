@@ -19,10 +19,23 @@ function IsometricMap:new(grid)
     assert(type(grid) == "table" and #grid > 0 and type(grid[1]) == "table" and #grid[1] > 0,
         "IsometricMap:new requires a non-empty 2D grid")
 
+    local rows = #grid
+    local columns = #grid[1]
+
+    for row = 1, rows do
+        local rowData = grid[row]
+        assert(type(rowData) == "table" and #rowData == columns,
+            string.format("IsometricMap:new requires rectangular rows (row %d length mismatch)", row))
+        for col = 1, columns do
+            assert(rowData[col] ~= nil,
+                string.format("IsometricMap:new grid cannot contain holes (nil at [%d, %d])", row, col))
+        end
+    end
+
     local this = {
         grid = grid,
-        rows = #grid,
-        columns = #grid[1],
+        rows = rows,
+        columns = columns,
         tileWidth = MAP_TILE_WIDTH,
         tileHeight = MAP_TILE_HEIGHT,
     }

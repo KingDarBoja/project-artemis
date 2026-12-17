@@ -40,6 +40,8 @@ The current project also has architectural risks rather than additional confirme
 
 ### 3.1 High: Ragged Grids Are Accepted
 
+**Status:** Fixed (`IsometricMap:new()` validates every row is a table of length `#grid[1]` with no `nil` holes)
+
 **Location:** `map/isometric_map.lua`, `IsometricMap:new()` and `createTiles()`
 
 `IsometricMap:new()` validates only that the outer grid and first row are non-empty:
@@ -107,7 +109,7 @@ The previous audit's fixes are present in the current project:
 - `getTile()` returns `nil` outside the grid, and hover updates guard against `nil`.
 - `ToGridCoordinate()` accepts camera offsets and performs tile diamond hit-testing for the height example.
 - `setHighlight()` accepts an explicit boolean.
-- `IsometricMap:recenter()` and `love.resize()` keep the map centered.
+- `IsometricMap:recenter()` and `love.resize()` keep the map centered horizontally (`ox`) and vertically (`oy`).
 - The obsolete runtime `_G` overwrite file is no longer present.
 - The obsolete commented-out camera/debug code has been replaced.
 
@@ -129,9 +131,11 @@ Prefer modules that return local tables and pass dependencies explicitly.
 
 `MapTile:render()` always:
 
-- Prints `[row, col]`.
+- Prints `[row, col]` (note: `love.graphics.printf` uses `self.sy` without `self.oz`, so labels are vertically misaligned on elevated/sunken tiles when `FlatExample = false`).
 - Draws a tile outline.
 - Draws four red points.
+
+Similarly, `drawDebugAxes()` in `main.lua` draws at `(gameMap.ox + MAP_TILE_WIDTH * 0.5, gameMap.oy)` without accounting for tile `[1, 1]`'s `oz` offset when `FlatExample = false`.
 
 This couples production rendering to debug overlays and adds work for every tile. Put these overlays behind a debug flag or a separate debug renderer.
 
@@ -139,11 +143,15 @@ This couples production rendering to debug overlays and adds work for every tile
 
 The map draws each tile with an individual `love.graphics.draw()` call. This is acceptable for 10×10, but a larger lunar map will be substantially slower. A sprite batch or chunked renderer should be considered before increasing map scale.
 
-### 5.4 Unused Spritesheet Helpers
+### 5.4 Unused Spritesheet Helpers & Unguarded Sprite Loading
 
-`UI/textures.lua` defines `LoadTextures()` and `CreateQuads()` for `tilesheet01.png`, but the project uses `LoadTileSprites()` and 35 individual PNG files. The unused helpers add dead code and make the intended asset pipeline ambiguous.
+`UI/textures.lua` defines `LoadTextures()` and `CreateQuads()` for `tilesheet01.png`, but the project uses `LoadTileSprites()` and 35 individual PNG files. The unused helpers add dead code and make the intended asset pipeline ambiguous. Additionally, `LoadTileSprites()` appends to `TileSprites` via `table.insert` without resetting `TileSprites = {}`, so calling it more than once duplicates entries.
 
-### 5.5 No Automated Tests
+### 5.5 Missing Sprite Bounds Validation in `MapTile`
+
+`MapTile:new()` and `MapTile:updateValue()` index `TileSprites[val]` and immediately call `tileImage:getHeight()` without checking that `tileImage` is non-nil. Invalid tile IDs (such as `-1` or `>= 35`) will crash at runtime.
+
+### 5.6 No Automated Tests
 
 The repository has no test runner or test files. The confirmed bugs and prior fixes would benefit from focused tests for:
 
