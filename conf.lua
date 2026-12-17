@@ -24,4 +24,3 @@ function love.conf(t)
         end
     end
 end
-

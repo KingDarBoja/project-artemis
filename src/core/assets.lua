@@ -64,14 +64,7 @@ function Textures.loadTileAtlas()
     Textures.TileAtlasQuads = {}
 
     for index, rect in ipairs(TILE_ATLAS_RECTS) do
-        Textures.TileAtlasQuads[index] = love.graphics.newQuad(
-            rect.x,
-            rect.y,
-            rect.w,
-            rect.h,
-            atlasW,
-            atlasH
-        )
+        Textures.TileAtlasQuads[index] = love.graphics.newQuad(rect.x, rect.y, rect.w, rect.h, atlasW, atlasH)
     end
 end
 

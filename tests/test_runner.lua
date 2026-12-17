@@ -35,8 +35,15 @@ end
 --- @param message? string
 function TestRunner.assertEq(actual, expected, message)
     if actual ~= expected then
-        error(string.format("%s (expected %s, got %s)",
-            message or "assertion failed", tostring(expected), tostring(actual)), 2)
+        error(
+            string.format(
+                "%s (expected %s, got %s)",
+                message or "assertion failed",
+                tostring(expected),
+                tostring(actual)
+            ),
+            2
+        )
     end
 end
 
@@ -54,8 +61,7 @@ end
 --- @param message? string
 function TestRunner.assertNil(value, message)
     if value ~= nil then
-        error(string.format("%s (expected nil, got %s)",
-            message or "assertion failed", tostring(value)), 2)
+        error(string.format("%s (expected nil, got %s)", message or "assertion failed", tostring(value)), 2)
     end
 end
 
