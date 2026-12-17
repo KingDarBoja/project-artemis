@@ -63,6 +63,14 @@ function Camera:clearBounds()
     self.bounds = nil
 end
 
+--- Reset camera position and zoom back to the initial centered view (`0, 0`, zoom `1`).
+function Camera:reset()
+    self.x = 0
+    self.y = 0
+    self.zoom = math.max(self.minZoom, math.min(self.maxZoom, 1))
+    self:clamp()
+end
+
 --- Clamp `(self.x, self.y)` to `self.bounds` if configured.
 function Camera:clamp()
     if not self.bounds then

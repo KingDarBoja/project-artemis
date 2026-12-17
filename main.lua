@@ -91,12 +91,14 @@ function love.update(dt)
   camera:update(dt)
 end
 
---- Handle key press events (F3 toggles debug overlays).
+--- Handle key press events (`F3` toggles debug overlays, `backspace` resets camera view).
 --- @param key love.KeyConstant Pressed key name.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.keypressed(key)
   if key == "f3" then
     debugMode = not debugMode
+  elseif key == "backspace" then
+    camera:reset()
   end
 end
 

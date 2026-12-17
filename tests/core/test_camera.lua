@@ -75,4 +75,12 @@ T.describe("src.core.camera", function()
 
         love.keyboard = prevKeyboard
     end)
+
+    T.it("resets position and zoom to initial centered view via reset()", function()
+        local cam = Camera:new(150, -80, 200, 2)
+        cam:reset()
+        T.assertEq(cam.x, 0, "reset should restore x to 0")
+        T.assertEq(cam.y, 0, "reset should restore y to 0")
+        T.assertEq(cam.zoom, 1, "reset should restore zoom to 1")
+    end)
 end)
