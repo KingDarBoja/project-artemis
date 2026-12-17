@@ -1,15 +1,16 @@
 local Constants = require('src.core.constants')
 
+--- @class Helpers Isometric coordinate conversion utilities.
 local Helpers = {}
 
---- Convert from the mouse screen coordinates into the grid tile coordinates.
+--- Convert mouse screen coordinates into 1-based isometric grid `(row, col)` coordinates.
 --- @param grid IsometricMap The isometric map instance.
---- @param screenX number The mouse screen position in the X axis.
---- @param screenY number The mouse screen position in the Y axis.
---- @param cameraX? number Optional camera X offset (default 0).
---- @param cameraY? number Optional camera Y offset (default 0).
---- @return integer x # The cartesian X coordinates.
---- @return integer y # The cartesian Y coordinates.
+--- @param screenX number Mouse screen X coordinate in pixels.
+--- @param screenY number Mouse screen Y coordinate in pixels.
+--- @param cameraX? number Optional camera X offset in pixels (default `0`).
+--- @param cameraY? number Optional camera Y offset in pixels (default `0`).
+--- @return integer row # 1-based grid row index.
+--- @return integer col # 1-based grid column index.
 function Helpers.toGridCoordinate(grid, screenX, screenY, cameraX, cameraY)
   local worldX = screenX + (cameraX or 0)
   local worldY = screenY + (cameraY or 0)

@@ -62,11 +62,11 @@ local TILE_ATLAS_RECTS = {
     [35] = { x = 600, y = 320, w = 100, h = 65 },
 }
 
---- Compute the texture image to split each "tile" into its own.
---- @param texture love.Image
---- @param tileWidth integer
---- @param tileHeight integer
---- @return love.Quad[] # The quads
+--- Split a spritesheet texture into uniform grid quads.
+--- @param texture love.Image Source spritesheet image.
+--- @param tileWidth integer Width of each quad in pixels.
+--- @param tileHeight integer Height of each quad in pixels.
+--- @return love.Quad[] quads # List of generated quads in row-major order.
 function Textures.createQuads(texture, tileWidth, tileHeight)
     if tileWidth <= 0 then
         error("Invalid tile width")

@@ -4,17 +4,25 @@ local Helpers = require("src.world.isometric_math")
 local IsometricMap = require("src.world.isometric_map")
 local Maps = require("src.world.maps")
 
---- Select which named map preset to load ("flat_plains" | "pikuma_heights").
+--- @class CameraState
+--- @field x number Horizontal camera offset in world pixels.
+--- @field y number Vertical camera offset in world pixels.
+--- @field speed number Camera panning speed in pixels per second.
+
+--- Select which named map preset to load (`"flat_plains"` | `"pikuma_heights"`).
+--- @type string
 local selectedMap = "pikuma_heights"
 
---- Toggle debug overlays (tile coordinates, outlines, axes) with F3.
+--- Toggle debug overlays (tile coordinates, outlines, axes) with `F3`.
+--- @type boolean
 local debugMode = true
 
---- Map instance initialized in love.load() after setting default filter.
+--- Map instance initialized in `love.load()` after setting the default filter.
 --- @type IsometricMap
 local gameMap
 
 --- Camera offset in world coordinates.
+--- @type CameraState
 local camera = {
   x = 0,
   y = 0,

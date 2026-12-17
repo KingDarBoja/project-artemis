@@ -3,6 +3,8 @@
 --- @field flatMode boolean Whether the map renders flat without `oz` height offsets.
 --- @field grid integer[][] 2D array of 0-based tile IDs.
 
+--- @class Maps Registry of named isometric map presets.
+--- @field presets table<string, MapPreset> Named map presets keyed by identifier.
 local Maps = {}
 
 --- Named map presets selectable by key.
