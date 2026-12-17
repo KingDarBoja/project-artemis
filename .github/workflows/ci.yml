@@ -24,7 +24,8 @@ jobs:
       - name: Install LÖVE and Luacheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y love luacheck
+          sudo apt-get install -y love luarocks
+          sudo luarocks install luacheck
 
       - name: Lint Lua sources with Luacheck
         run: luacheck .
