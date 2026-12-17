@@ -1,8 +1,8 @@
-local Constants = require("map.constants")
-local Textures = require("UI.textures")
-local Helpers = require("map.helpers")
-local IsometricMap = require("map.isometric_map")
-local Maps = require("map.maps")
+local Constants = require("src.core.constants")
+local Textures = require("src.core.assets")
+local Helpers = require("src.world.isometric_math")
+local IsometricMap = require("src.world.isometric_map")
+local Maps = require("src.world.maps")
 
 --- Select which named map preset to load ("flat_plains" | "pikuma_heights").
 local selectedMap = "pikuma_heights"

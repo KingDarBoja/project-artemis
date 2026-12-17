@@ -1,5 +1,5 @@
-local Constants = require('map.constants')
-local Textures = require('UI.textures')
+local Constants = require('src.core.constants')
+local Textures = require('src.core.assets')
 
 --- @class MapTile Represents a single rendered isometric tile on the map.
 --- @field tValue integer The 1-based `TileSprites` index used to render this tile.

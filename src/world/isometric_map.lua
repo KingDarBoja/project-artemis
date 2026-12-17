@@ -1,5 +1,5 @@
-local Constants = require('map.constants')
-local MapTile = require('map.isometric_tile')
+local Constants = require('src.core.constants')
+local MapTile = require('src.world.isometric_tile')
 
 --- @class IsometricMap Represents a 2D isometric tile map with a raw grid and rendered tile instances.
 --- @field grid integer[][] The raw 2D matrix of 0-based tile IDs (indexed `[row][col]`).
