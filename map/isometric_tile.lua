@@ -1,22 +1,22 @@
 require 'map.constants'
 
---- @class MapTile
---- @field tValue number The tile value to render the image.
---- @field tImage love.Image The tile image.
---- @field tw number The tile width (100 pixels by default).
---- @field th number The tile height (50 pixels by default).
---- @field sx number Screen position in X axis (cartesian).
---- @field sy number Screen position in Y axis (cartesian).
---- @field oz number The Z-axis screen offset, to simulate the height differences.
---- @field highlighted boolean Flag to control if the tile is being highlighted (mouse over).
---- @field pos {row: number, col: number} The tile [row, col] position in the grid (i-axis, j-axis).
+--- @class MapTile Represents a single rendered isometric tile on the map.
+--- @field tValue integer The 1-based `TileSprites` index used to render this tile.
+--- @field tImage love.Image The tile sprite image.
+--- @field tw number The tile width in pixels (`MAP_TILE_WIDTH`).
+--- @field th number The tile height in pixels (`MAP_TILE_HEIGHT`).
+--- @field sx number Screen position in the X axis (pixels).
+--- @field sy number Screen position in the Y axis (pixels).
+--- @field oz number Vertical Z-axis offset in pixels (`MAX_MAP_TILE_HEIGHT - tImage:getHeight()`).
+--- @field highlighted boolean Whether the tile is currently hovered/highlighted.
+--- @field pos { row: integer, col: integer } 1-based `[row, col]` coordinates in the grid.
 MapTile = {}
 
---- comment
---- @param pos {row: number, col: number} The tile [row, col] position in the grid (i-axis, j-axis).
---- @param offset { x: number, y: number} The map screen offsets.
---- @param val number The tile value within the map.
---- @return MapTile #
+--- Create a new `MapTile` instance.
+--- @param pos { row: integer, col: integer } 1-based `[row, col]` coordinates in the grid.
+--- @param offset { x: number, y: number } Map screen origin offsets.
+--- @param val integer 1-based `TileSprites` index.
+--- @return MapTile # The newly created tile instance.
 function MapTile:new(pos, offset, val)
     local tileImage = TileSprites[val]
     local tw = MAP_TILE_WIDTH
@@ -43,8 +43,8 @@ function MapTile:new(pos, offset, val)
     return this
 end
 
---- Aaaaah
---- @param val integer
+--- Update the tile's sprite and vertical height offset from a 1-based `TileSprites` index.
+--- @param val integer 1-based `TileSprites` index.
 function MapTile:updateValue(val)
     local tileImage = TileSprites[val]
     self.tImage = tileImage

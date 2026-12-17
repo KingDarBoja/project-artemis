@@ -1,15 +1,15 @@
 require 'map.constants'
 require 'map.isometric_tile'
 
---- @class IsometricMap Create a global class called "IsometricMap".
---- @field grid number[][] The raw data table with zeros and ones.
---- @field columns number The number of tiles per column.
---- @field rows number The number of tiles per row.
---- @field tileWidth number The fixed tile width (100 pixels)
---- @field tileHeight number The fixed tile height (50 pixels)
---- @field ox number The grid screen offset x (width).
---- @field oy number The grid screen offset y (height).
---- @field tiles MapTile[][]
+--- @class IsometricMap Represents a 2D isometric tile map with a raw grid and rendered tile instances.
+--- @field grid integer[][] The raw 2D matrix of 0-based tile IDs (indexed `[row][col]`).
+--- @field columns integer The number of columns per row (`#grid[1]`).
+--- @field rows integer The number of rows in the grid (`#grid`).
+--- @field tileWidth number The fixed isometric tile width in pixels (`MAP_TILE_WIDTH`).
+--- @field tileHeight number The fixed isometric tile height in pixels (`MAP_TILE_HEIGHT`).
+--- @field ox number The horizontal screen origin offset in pixels.
+--- @field oy number The vertical screen origin offset in pixels.
+--- @field tiles MapTile[][]? The rendered `MapTile` instances, populated by `createTiles()`.
 IsometricMap = {}
 
 --- Create a new "IsometricMap" object by using metatable.
@@ -54,7 +54,9 @@ function IsometricMap:new(grid)
     return this
 end
 
---- Create the tiles with all the needed data.
+--- Create `MapTile` instances from the raw `self.grid` matrix.
+--- Converts each 0-based grid tile ID to a 1-based `TileSprites` index (`tileId + 1`).
+--- Must be called after `IsometricMap:new()` and after `LoadTileSprites()`.
 function IsometricMap:createTiles()
     --- @type MapTile[][]
     local tiles = {}
@@ -62,12 +64,13 @@ function IsometricMap:createTiles()
         --- Assign a new inner table for each row.
         tiles[row] = {}
         for col = 1, self.columns do
-            local tValue = self:getTileValue(row, col)
+            local gridValue = self:getGridValue(row, col)
+            local spriteIndex = (gridValue or 0) + 1
 
             local tile = MapTile:new(
                 { row = row, col = col },
                 { x = self.ox, y = self.oy },
-                tValue
+                spriteIndex
             )
 
             tiles[row][col] = tile
@@ -122,52 +125,51 @@ function IsometricMap:recenter(width, height)
     end
 end
 
---- Obtain the tile value by its x and y coordinates.
---- @param x integer coordinate in X (row)
---- @param y integer coordinate in Y (column)
---- @return integer # The tile value (0, 1, 2, etc)
-function IsometricMap:getTileValue(x, y)
-    --- Validate if the x and y coordinates are "out of bounds".
-    if x < 1 or y < 1 or x > self.rows or y > self.columns then
-        return -1
-    end
-    --- We must offset by one as the TileSprites starts at index 1.
-    return self.grid[x][y] + 1
-end
-
---- Set the tile value by its coordinates.
---- @param x integer coordinate in X (row)
---- @param y integer coordinate in Y (column)
---- @param tileType integer The tile type, in this case, just a set of specific numbers.
---- @return boolean #
-function IsometricMap:setTileValue(x, y, tileType)
-    if x < 1 or y < 1 or x > self.rows or y > self.columns then
-        return false
-    end
-    self.grid[x][y] = tileType
-    return true
-end
-
---- comment
---- @param x integer
---- @param y integer
---- @param newTile MapTile
---- @return boolean
-function IsometricMap:setTile(x, y, newTile)
-    if x < 1 or y < 1 or x > self.rows or y > self.columns then
-        return false
-    end
-    self.tiles[x][y] = newTile
-    return true
-end
-
---- Obtain the tile object by passing its x and y coordinates.
---- @param x integer coordinate in X (row)
---- @param y integer coordinate in Y (column)
---- @return MapTile? # The tile object, or nil if out of bounds.
-function IsometricMap:getTile(x, y)
-    if x < 1 or y < 1 or x > self.rows or y > self.columns then
+--- Obtain the raw 0-based tile ID from `self.grid` (grid-only).
+--- @param row integer 1-based row index.
+--- @param col integer 1-based column index.
+--- @return integer? # The raw 0-based tile ID, or `nil` if out of bounds.
+function IsometricMap:getGridValue(row, col)
+    if row < 1 or col < 1 or row > self.rows or col > self.columns then
         return nil
     end
-    return self.tiles[x][y]
+    return self.grid[row][col]
+end
+
+--- Set the raw 0-based tile ID in `self.grid` (grid-only).
+--- Does not modify `self.tiles`; call `createTiles()` to rebuild rendered tiles.
+--- @param row integer 1-based row index.
+--- @param col integer 1-based column index.
+--- @param tileId integer The raw 0-based tile ID to store in the grid.
+--- @return boolean # `true` if updated, `false` if `(row, col)` is out of bounds.
+function IsometricMap:setGridValue(row, col, tileId)
+    if row < 1 or col < 1 or row > self.rows or col > self.columns then
+        return false
+    end
+    self.grid[row][col] = tileId
+    return true
+end
+
+--- Replace a `MapTile` instance at `(row, col)` in `self.tiles`.
+--- @param row integer 1-based row index.
+--- @param col integer 1-based column index.
+--- @param newTile MapTile The replacement tile instance.
+--- @return boolean # `true` if replaced, `false` if out of bounds or `tiles` is uninitialized.
+function IsometricMap:setTile(row, col, newTile)
+    if not self.tiles or row < 1 or col < 1 or row > self.rows or col > self.columns then
+        return false
+    end
+    self.tiles[row][col] = newTile
+    return true
+end
+
+--- Obtain the `MapTile` instance at `(row, col)` from `self.tiles`.
+--- @param row integer 1-based row index.
+--- @param col integer 1-based column index.
+--- @return MapTile? # The tile object, or `nil` if out of bounds or `tiles` is uninitialized.
+function IsometricMap:getTile(row, col)
+    if not self.tiles or row < 1 or col < 1 or row > self.rows or col > self.columns then
+        return nil
+    end
+    return self.tiles[row][col]
 end

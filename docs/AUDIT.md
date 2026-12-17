@@ -73,6 +73,8 @@ Reject invalid grids with an explicit assertion or error before creating the map
 
 ### 3.2 High: `setTileValue()` Leaves the Rendered Tile Stale
 
+**Status:** Fixed (refactored to an explicit grid-only API: `getGridValue()` / `setGridValue()` operate strictly on `self.grid`, while `getTile()` / `setTile()` operate on `self.tiles`)
+
 **Location:** `map/isometric_map.lua`, `IsometricMap:setTileValue()`; `map/isometric_tile.lua`, `MapTile:updateValue()`
 
 `setTileValue(x, y, tileType)` changes only `self.grid[x][y]`:
