@@ -64,7 +64,7 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 ### Architecture & Maintainability
 
 - **Modular `src/` layout & zero globals:** Code is organized under `src/core/`, `src/world/`, `src/ui/`, and `src/gameplay/`; all modules return local tables via `require()` with explicit dependencies (`flatMode` stored on `IsometricMap`).
-- **Extracted `Camera`, `Maps`, and `DebugOverlay`:** Camera controls live in `src/core/camera.lua`, named map presets in `src/world/maps.lua`, and the 3-axis gizmo in `src/ui/debug_overlay.lua`.
+- **Extracted `Camera`, `Maps`, and `DebugOverlay`:** Camera controls (WASD pan, mouse-wheel zoom-to-cursor, and world-bounds clamping) live in `src/core/camera.lua`, named map presets in `src/world/maps.lua`, and the 3-axis gizmo in `src/ui/debug_overlay.lua`.
 - **Toggleable debug rendering:** `MapTile:renderDebug()` and `DebugOverlay.drawAxes()` are gated behind `debugMode` (toggled with `F3`) and include `oz` alignment for labels and axes.
 - **Batched terrain rendering:** `tile-0.png`..`tile-34.png` are packed into `assets/textures/tilemap_atlas.png` (preserving original files), and `IsometricMap` renders terrain in a single `SpriteBatch` draw call.
 - **Clean asset pipeline:** Removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua` and guarded `loadTileAtlas()` against duplicate loads.
@@ -78,9 +78,8 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 
 These are not defects in the current 10×10 prototype, but recommended improvements as the project scales:
 
-1. **Camera Zoom & World Bounds:** `Camera` currently supports WASD panning; adding mouse-wheel zoom (with `screenToWorld` / `worldToScreen` scaling) and optional map-bounds clamping will be needed for larger lunar maps.
-2. **Linting, Formatting & CI:** Adding `luacheck`, `StyLua`, and a GitHub Actions workflow running `lovec . --test` on push/PR will keep code style and regressions enforced automatically.
-3. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
+1. **Linting, Formatting & CI:** Adding `luacheck`, `StyLua`, and a GitHub Actions workflow running `lovec . --test` on push/PR will keep code style and regressions enforced automatically.
+2. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
 
 ---
 

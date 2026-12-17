@@ -25,10 +25,11 @@ local camera = Camera:new(0, 0, 200)
 --- @type MapTile?
 local prevTile = nil
 
---- Updates the hovered tile highlight based on the mouse position and camera offset.
+--- Updates the hovered tile highlight based on the mouse position and camera transform.
 local function updateTileHover()
   local mouseX, mouseY = love.mouse.getPosition()
-  local tileX, tileY = Helpers.toGridCoordinate(gameMap, mouseX, mouseY, camera.x, camera.y)
+  local worldX, worldY = camera:screenToWorld(mouseX, mouseY)
+  local tileX, tileY = Helpers.toGridCoordinate(gameMap, worldX, worldY)
 
   local currentTile = gameMap:getTile(tileX, tileY)
   if currentTile ~= prevTile then
@@ -41,6 +42,16 @@ local function updateTileHover()
     end
     prevTile = currentTile
   end
+end
+
+--- Configure camera world bounds around the current map and window dimensions.
+--- @param width? number Window width in pixels (defaults to `love.graphics.getWidth()`).
+--- @param height? number Window height in pixels (defaults to `love.graphics.getHeight()`).
+local function updateCameraBounds(width, height)
+  local w = width or love.graphics.getWidth()
+  local h = height or love.graphics.getHeight()
+  local minX, minY, maxX, maxY = gameMap:getWorldBounds()
+  camera:setBounds(minX - w * 0.5, minY - h * 0.5, maxX - w * 0.5, maxY - h * 0.5)
 end
 
 --- One-time setup of the game.
@@ -64,6 +75,7 @@ function love.load(args)
   local preset = Maps.get(selectedMap)
   gameMap = IsometricMap:new(preset.grid, preset.flatMode)
   gameMap:createTiles()
+  updateCameraBounds()
   love.window.setTitle("Project Artemis — " .. preset.name)
 
   -- Set default background color to #282d34 (40, 45, 52).
@@ -88,6 +100,17 @@ function love.keypressed(key)
   end
 end
 
+--- Handle mouse wheel events to zoom the camera around the cursor.
+--- @param _x number Horizontal wheel movement (unused).
+--- @param y number Vertical wheel movement (positive zooms in, negative zooms out).
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.wheelmoved(_x, y)
+  if y ~= 0 then
+    local mouseX, mouseY = love.mouse.getPosition()
+    camera:zoomBy(y, mouseX, mouseY)
+  end
+end
+
 --- Handle window resize events to keep the map centered.
 --- @param w number New window width.
 --- @param h number New window height.
@@ -95,6 +118,7 @@ end
 function love.resize(w, h)
   if gameMap then
     gameMap:recenter(w, h)
+    updateCameraBounds(w, h)
   end
 end
 

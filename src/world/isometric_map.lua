@@ -214,4 +214,17 @@ function IsometricMap:getTile(row, col)
     return self.tiles[row][col]
 end
 
+--- Compute the world-space bounding box of the isometric map diamond.
+--- @return number minX # Leftmost world X coordinate.
+--- @return number minY # Topmost world Y coordinate.
+--- @return number maxX # Rightmost world X coordinate.
+--- @return number maxY # Bottommost world Y coordinate.
+function IsometricMap:getWorldBounds()
+    local minX = self.ox - (self.rows - 1) * self.tileWidth * 0.5
+    local maxX = self.ox + self.tileWidth + (self.columns - 1) * self.tileWidth * 0.5
+    local minY = self.oy
+    local maxY = self.oy + (self.rows + self.columns) * self.tileHeight * 0.5 + Constants.MAX_MAP_TILE_HEIGHT
+    return minX, minY, maxX, maxY
+end
+
 return IsometricMap
