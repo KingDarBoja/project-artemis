@@ -2,39 +2,13 @@ local Constants = require("map.constants")
 local Textures = require("UI.textures")
 local Helpers = require("map.helpers")
 local IsometricMap = require("map.isometric_map")
+local Maps = require("map.maps")
 
---- Switch to true to render a flat grid without height differences.
-local flatExample = false
+--- Select which named map preset to load ("flat_plains" | "pikuma_heights").
+local selectedMap = "pikuma_heights"
 
 --- Toggle debug overlays (tile coordinates, outlines, axes) with F3.
 local debugMode = true
-
---- @type integer[][]
-local tiles = flatExample and {
-  --- Flat surface example
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-  { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
-} or {
-  --- Height difference example
-  { 14, 23, 23, 23, 23, 23, 23, 23, 23, 13 },
-  { 21, 32, 33, 33, 28, 33, 28, 33, 31, 20 },
-  { 21, 34, 0,  0,  25, 33, 30, 1,  34, 20 },
-  { 21, 34, 0,  0,  34, 1,  1,  10, 34, 20 },
-  { 21, 25, 33, 33, 24, 33, 33, 33, 27, 20 },
-  { 21, 34, 4,  7,  34, 18, 17, 10, 34, 20 },
-  { 21, 34, 4,  7,  34, 16, 19, 10, 34, 20 },
-  { 21, 34, 6,  8,  34, 10, 10, 10, 34, 20 },
-  { 21, 29, 33, 33, 26, 33, 33, 33, 30, 20 },
-  { 11, 22, 22, 22, 22, 22, 22, 22, 22, 12 },
-}
 
 --- Map instance initialized in love.load() after setting default filter.
 --- @type IsometricMap
@@ -93,9 +67,11 @@ function love.load()
   --- Load tile textures after setting the default filter.
   Textures.loadTileSprites()
 
-  --- Create the map and initialize grid tile images.
-  gameMap = IsometricMap:new(tiles, flatExample)
+  --- Load the selected map preset and initialize grid tile images.
+  local preset = Maps.get(selectedMap)
+  gameMap = IsometricMap:new(preset.grid, preset.flatMode)
   gameMap:createTiles()
+  love.window.setTitle("Project Artemis — " .. preset.name)
 
   -- Set default background color to #282d34 (40, 45, 52).
   local r, g, b = love.math.colorFromBytes(40, 45, 52)
