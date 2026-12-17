@@ -1,13 +1,9 @@
 local Constants = require("src.core.constants")
 local Textures = require("src.core.assets")
+local Camera = require("src.core.camera")
 local Helpers = require("src.world.isometric_math")
 local IsometricMap = require("src.world.isometric_map")
 local Maps = require("src.world.maps")
-
---- @class CameraState
---- @field x number Horizontal camera offset in world pixels.
---- @field y number Vertical camera offset in world pixels.
---- @field speed number Camera panning speed in pixels per second.
 
 --- Select which named map preset to load (`"flat_plains"` | `"pikuma_heights"`).
 --- @type string
@@ -21,13 +17,9 @@ local debugMode = true
 --- @type IsometricMap
 local gameMap
 
---- Camera offset in world coordinates.
---- @type CameraState
-local camera = {
-  x = 0,
-  y = 0,
-  speed = 200,
-}
+--- World camera instance.
+--- @type Camera
+local camera = Camera:new(0, 0, 200)
 
 --- Variable to store the previous "hovered" tile.
 --- @type MapTile?
@@ -48,22 +40,6 @@ local function updateTileHover()
       currentTile:setHighlight(true)
     end
     prevTile = currentTile
-  end
-end
-
---- Controls camera movement using WASD keyboard input.
---- @param dt number Time since the last update in seconds.
-local function updateCameraMovement(dt)
-  if love.keyboard.isDown("a") then
-    camera.x = camera.x - camera.speed * dt
-  elseif love.keyboard.isDown("d") then
-    camera.x = camera.x + camera.speed * dt
-  end
-
-  if love.keyboard.isDown("w") then
-    camera.y = camera.y - camera.speed * dt
-  elseif love.keyboard.isDown("s") then
-    camera.y = camera.y + camera.speed * dt
   end
 end
 
@@ -91,7 +67,7 @@ end
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.update(dt)
   updateTileHover()
-  updateCameraMovement(dt)
+  camera:update(dt)
 end
 
 --- Draws a 3-axis debug gizmo (X/col, Y/row, Z/height) at the map origin.
@@ -145,11 +121,10 @@ end
 --- Draw on the screen every frame.
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()
-  love.graphics.push()
-  love.graphics.translate(-camera.x, -camera.y)
+  camera:attach()
   gameMap:render(debugMode)
   if debugMode then
     drawDebugAxes()
   end
-  love.graphics.pop()
+  camera:detach()
 end
