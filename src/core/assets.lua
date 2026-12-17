@@ -4,20 +4,10 @@
 --- @field w integer
 --- @field h integer
 
---- @class Textures
---- @field TileTextures table<string, love.Image?>
---- @field TileQuads table<string, love.Quad[]?>
---- @field TileSprites love.Image[]
---- @field TileAtlas love.Image?
---- @field TileAtlasQuads love.Quad[]
+--- @class Textures Asset registry for the packed tilemap atlas and its quads.
+--- @field TileAtlas love.Image? Loaded tilemap atlas texture.
+--- @field TileAtlasQuads love.Quad[] 1-based quads indexed by tile sprite ID.
 local Textures = {
-    TileTextures = {
-        ["grid"] = nil,
-    },
-    TileQuads = {
-        ["grid"] = nil,
-    },
-    TileSprites = {},
     TileAtlas = nil,
     TileAtlasQuads = {},
 }
@@ -62,60 +52,12 @@ local TILE_ATLAS_RECTS = {
     [35] = { x = 600, y = 320, w = 100, h = 65 },
 }
 
---- Split a spritesheet texture into uniform grid quads.
---- @param texture love.Image Source spritesheet image.
---- @param tileWidth integer Width of each quad in pixels.
---- @param tileHeight integer Height of each quad in pixels.
---- @return love.Quad[] quads # List of generated quads in row-major order.
-function Textures.createQuads(texture, tileWidth, tileHeight)
-    if tileWidth <= 0 then
-        error("Invalid tile width")
-    elseif tileHeight <= 0 then
-        error("Invalid tile height")
-    end
-
-    local quads = {}
-
-    local rows = texture:getHeight() / tileHeight
-    local cols = texture:getWidth() / tileWidth
-
-    for j = 0, rows - 1 do
-        for i = 0, cols - 1 do
-            local quad = love.graphics.newQuad(
-                i * tileWidth,
-                j * tileHeight,
-                tileWidth,
-                tileHeight,
-                texture:getDimensions()
-            )
-
-            table.insert(quads, quad)
-        end
-    end
-
-    return quads
-end
-
---- Load the tilesheet and generate 64x64 quads.
-function Textures.loadTextures()
-    local image = love.graphics.newImage("assets/textures/tilesheet01.png")
-    Textures.TileTextures["grid"] = image
-    Textures.TileQuads["grid"] = Textures.createQuads(image, 64, 64)
-end
-
---- Load individual tile sprites (`tile-0.png` .. `tile-34.png`) into `Textures.TileSprites`.
-function Textures.loadTileSprites()
-    Textures.TileSprites = {}
-    for i = 0, 34 do
-        local filename = string.format("assets/textures/tilemap/tile-%d.png", i)
-        local newTile = love.graphics.newImage(filename)
-
-        table.insert(Textures.TileSprites, newTile)
-    end
-end
-
 --- Load the packed tilemap atlas and build quads preserving each tile's height.
+--- Guarded so repeated calls are a no-op once the atlas is loaded.
 function Textures.loadTileAtlas()
+    if Textures.TileAtlas then
+        return
+    end
     local atlas = love.graphics.newImage("assets/textures/tilemap_atlas.png")
     local atlasW, atlasH = atlas:getDimensions()
     Textures.TileAtlas = atlas

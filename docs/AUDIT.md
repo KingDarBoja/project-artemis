@@ -137,7 +137,7 @@ These are not confirmed runtime bugs in the shipped project, but they are the hi
 
 ### 5.4 Unused Spritesheet Helpers & Unguarded Sprite Loading
 
-`UI/textures.lua` defines `LoadTextures()` and `CreateQuads()` for `tilesheet01.png`, but the project uses `LoadTileSprites()` and 35 individual PNG files. The unused helpers add dead code and make the intended asset pipeline ambiguous. Additionally, `LoadTileSprites()` appends to `TileSprites` via `table.insert` without resetting `TileSprites = {}`, so calling it more than once duplicates entries.
+**Status:** Fixed (removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua`; guarded `loadTileAtlas()` against duplicate loads)
 
 ### 5.5 Missing Sprite Bounds Validation in `MapTile`
 
