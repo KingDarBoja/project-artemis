@@ -134,7 +134,7 @@ function Camera:attach()
 end
 
 --- Restore the graphics transform stack after world rendering.
-function Camera:detach()
+function Camera.detach()
     love.graphics.pop()
 end
 

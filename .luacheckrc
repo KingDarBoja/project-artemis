@@ -1,7 +1,10 @@
 std = "luajit"
 
-read_globals = {
+globals = {
     "love",
+}
+
+read_globals = {
     "arg",
 }
 
