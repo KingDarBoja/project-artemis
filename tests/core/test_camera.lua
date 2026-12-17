@@ -83,4 +83,25 @@ T.describe("src.core.camera", function()
         T.assertEq(cam.y, 0, "reset should restore y to 0")
         T.assertEq(cam.zoom, 1, "reset should restore zoom to 1")
     end)
+
+    T.it("pans via middle-mouse drag scaled by zoom and respects bounds", function()
+        local cam = Camera:new(0, 0, 200, 2)
+        cam:setBounds(-100, -100, 100, 100)
+
+        -- Non-middle button does not drag
+        cam:mousepressed(0, 0, 1)
+        cam:mousemoved(40, 20)
+        T.assertEq(cam.x, 0)
+        T.assertEq(cam.y, 0)
+
+        -- Middle mouse (button 3) drags inversely by delta / zoom
+        cam:mousepressed(0, 0, 3)
+        cam:mousemoved(-40, 20)
+        T.assertEq(cam.x, 20, "dx = -40 at zoom 2 should pan +20")
+        T.assertEq(cam.y, -10, "dy = +20 at zoom 2 should pan -10")
+
+        cam:mousereleased(0, 0, 3)
+        cam:mousemoved(100, 100)
+        T.assertEq(cam.x, 20, "should stop panning after mousereleased")
+    end)
 end)

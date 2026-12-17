@@ -100,4 +100,37 @@ T.describe("src.world.isometric_map", function()
         T.assertEq(minY, map.oy)
         T.assertTrue(maxY > minY, "maxY should exceed minY")
     end)
+
+    T.it("splits large maps into chunks and performs frustum culling", function()
+        local grid = {}
+        for r = 1, 20 do
+            grid[r] = {}
+            for c = 1, 20 do
+                grid[r][c] = 1
+            end
+        end
+
+        local map = IsometricMap:new(grid, true, 16)
+        map:createTiles()
+
+        T.assertEq(map.chunkRows, 2, "20 rows at chunkSize 16 should create 2 chunk rows")
+        T.assertEq(map.chunkCols, 2, "20 cols at chunkSize 16 should create 2 chunk cols")
+
+        local topChunk = map.chunks[1][1]
+        T.assertTrue(
+            map:isChunkVisible(
+                topChunk,
+                topChunk.minX + map.ox,
+                topChunk.minY + map.oy,
+                topChunk.maxX + map.ox,
+                topChunk.maxY + map.oy
+            ),
+            "chunk overlapping view should be visible"
+        )
+        T.assertEq(
+            map:isChunkVisible(topChunk, 50000, 50000, 50500, 50500),
+            false,
+            "far offscreen chunk should be culled"
+        )
+    end)
 end)

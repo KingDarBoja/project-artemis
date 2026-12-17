@@ -64,9 +64,9 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 ### Architecture & Maintainability
 
 - **Modular `src/` layout & zero globals:** Code is organized under `src/core/`, `src/world/`, `src/ui/`, and `src/gameplay/`; all modules return local tables via `require()` with explicit dependencies (`flatMode` stored on `IsometricMap`).
-- **Extracted `Camera`, `Maps`, and `DebugOverlay`:** Camera controls (WASD pan, mouse-wheel zoom-to-cursor, and world-bounds clamping) live in `src/core/camera.lua`, named map presets in `src/world/maps.lua`, and the 3-axis gizmo in `src/ui/debug_overlay.lua`.
+- **Extracted `Camera`, `Maps`, and `DebugOverlay`:** Camera controls (WASD & middle-mouse drag pan, mouse-wheel zoom-to-cursor, `Backspace` reset, and world-bounds clamping) live in `src/core/camera.lua`, named map presets in `src/world/maps.lua`, and the 3-axis gizmo in `src/ui/debug_overlay.lua`.
 - **Toggleable debug rendering:** `MapTile:renderDebug()` and `DebugOverlay.drawAxes()` are gated behind `debugMode` (toggled with `F3`) and include `oz` alignment for labels and axes.
-- **Batched terrain rendering:** `tile-0.png`..`tile-34.png` are packed into `assets/textures/tilemap_atlas.png` (preserving original files), and `IsometricMap` renders terrain in a single `SpriteBatch` draw call.
+- **Batched terrain rendering:** `tile-0.png`..`tile-34.png` are packed into `assets/textures/tilemap_atlas.png` (preserving original files), and `IsometricMap` renders terrain via `16×16` chunked `SpriteBatch`es with camera frustum culling.
 - **Clean asset pipeline:** Removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua` and guarded `loadTileAtlas()` against duplicate loads.
 - **Sprite bounds validation:** `MapTile:new()` and `MapTile:updateValue()` assert that the resolved quad in `Textures.TileAtlasQuads` is non-nil.
 - **Automated unit tests:** Added a headless unit test suite in `tests/` mirroring `src/` (`tests/core`, `tests/world`, `tests/ui`), runnable via `lovec . --test` (`25 passed, 0 failed`).
@@ -103,10 +103,10 @@ Phase 1 (Core Engine Stabilization) is complete, and the prototype provides a so
 - `F3` debug overlay toggle, `SpriteBatch` atlas rendering, and LuaCATS annotations.
 - Mirrored headless unit test suite (`tests/`).
 
-### Phase 2: Camera, Input & Map Scale
+### Phase 2: Camera, Input & Map Scale *(Completed)*
 
-- Add mouse-wheel zoom and middle-mouse drag panning to `Camera`, keeping `screenToWorld` / `worldToScreen` consistent for hover picking and placement previews.
-- Add optional chunked `SpriteBatch` rendering with frustum culling if maps scale beyond 64×64.
+- Mouse-wheel zoom-to-cursor, middle-mouse drag panning, `Backspace` view reset, and world-bounds clamping in `Camera`, keeping `screenToWorld` / `worldToScreen` consistent for hover picking.
+- Chunked `SpriteBatch` terrain rendering (`16×16` chunks) with camera frustum culling.
 
 ### Phase 3: Lunar Terrain & Building System (`src/gameplay/`)
 

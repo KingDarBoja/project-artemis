@@ -2,6 +2,13 @@ local Constants = require("src.core.constants")
 local Textures = require("src.core.assets")
 local MapTile = require("src.world.isometric_tile")
 
+--- @class MapChunk A rectangular chunk of tiles sharing one `SpriteBatch` and relative bounds.
+--- @field spriteBatch love.SpriteBatch Batched terrain draw for this chunk.
+--- @field minX number Left bound relative to `map.ox`.
+--- @field minY number Top bound relative to `map.oy`.
+--- @field maxX number Right bound relative to `map.ox`.
+--- @field maxY number Bottom bound relative to `map.oy`.
+
 --- @class IsometricMap Represents a 2D isometric tile map with a raw grid and rendered tile instances.
 --- @field grid integer[][] The raw 2D matrix of 0-based tile IDs (indexed `[row][col]`).
 --- @field columns integer The number of columns per row (`#grid[1]`).
@@ -11,15 +18,19 @@ local MapTile = require("src.world.isometric_tile")
 --- @field ox number The horizontal screen origin offset in pixels.
 --- @field oy number The vertical screen origin offset in pixels.
 --- @field flatMode boolean When true, renders tiles without `oz` height offsets.
+--- @field chunkSize integer Number of tiles per chunk side (default `16`).
+--- @field chunkRows integer Number of chunk rows.
+--- @field chunkCols integer Number of chunk columns.
+--- @field chunks MapChunk[][]? Chunked `SpriteBatch` terrain cache.
 --- @field tiles MapTile[][]? The rendered `MapTile` instances, populated by `createTiles()`.
---- @field spriteBatch love.SpriteBatch? Batched terrain renderer built from `Textures.TileAtlas`.
 local IsometricMap = {}
 
 --- Create a new "IsometricMap" object by using metatable.
 --- @param grid integer[][] The raw tiles 2D array with 0-based tile IDs.
 --- @param flatMode? boolean Optional flag to disable height offsets (default `false`).
+--- @param chunkSize? integer Optional chunk dimension in tiles (default `16`).
 --- @return IsometricMap # The new "IsometricMap" object.
-function IsometricMap:new(grid, flatMode)
+function IsometricMap:new(grid, flatMode, chunkSize)
     assert(
         type(grid) == "table" and #grid > 0 and type(grid[1]) == "table" and #grid[1] > 0,
         "IsometricMap:new requires a non-empty 2D grid"
@@ -42,6 +53,7 @@ function IsometricMap:new(grid, flatMode)
         end
     end
 
+    local size = math.max(1, chunkSize or 16)
     local this = {
         grid = grid,
         rows = rows,
@@ -49,6 +61,10 @@ function IsometricMap:new(grid, flatMode)
         tileWidth = Constants.MAP_TILE_WIDTH,
         tileHeight = Constants.MAP_TILE_HEIGHT,
         flatMode = flatMode and true or false,
+        chunkSize = size,
+        chunkRows = math.ceil(rows / size),
+        chunkCols = math.ceil(columns / size),
+        chunks = nil,
     }
 
     setmetatable(this, self)
@@ -65,27 +81,86 @@ function IsometricMap:new(grid, flatMode)
     return this
 end
 
---- Rebuild the `SpriteBatch` from `self.tiles` using positions relative to `(self.ox, self.oy)`.
+--- Rebuild a single `MapChunk` `SpriteBatch` and its relative bounding box.
+--- @param chunkRow integer 1-based chunk row index.
+--- @param chunkCol integer 1-based chunk column index.
+function IsometricMap:rebuildChunk(chunkRow, chunkCol)
+    if not self.tiles or not Textures.TileAtlas then
+        return
+    end
+
+    self.chunks = self.chunks or {}
+    self.chunks[chunkRow] = self.chunks[chunkRow] or {}
+
+    local startRow = (chunkRow - 1) * self.chunkSize + 1
+    local endRow = math.min(self.rows, chunkRow * self.chunkSize)
+    local startCol = (chunkCol - 1) * self.chunkSize + 1
+    local endCol = math.min(self.columns, chunkCol * self.chunkSize)
+    local capacity = (endRow - startRow + 1) * (endCol - startCol + 1)
+
+    local chunk = self.chunks[chunkRow][chunkCol]
+    if not chunk then
+        chunk = {
+            spriteBatch = love.graphics.newSpriteBatch(Textures.TileAtlas, capacity),
+            minX = math.huge,
+            minY = math.huge,
+            maxX = -math.huge,
+            maxY = -math.huge,
+        }
+        self.chunks[chunkRow][chunkCol] = chunk
+    else
+        chunk.spriteBatch:clear()
+        chunk.minX = math.huge
+        chunk.minY = math.huge
+        chunk.maxX = -math.huge
+        chunk.maxY = -math.huge
+    end
+
+    for row = startRow, endRow do
+        for col = startCol, endCol do
+            local tile = self.tiles[row][col]
+            if tile then
+                local oz = self.flatMode and 0 or tile.oz
+                local rx = tile.sx - self.ox
+                local ry = tile.sy - self.oy + oz
+                chunk.spriteBatch:add(tile.tQuad, rx, ry)
+
+                local _, _, quadW, quadH = tile.tQuad:getViewport()
+                chunk.minX = math.min(chunk.minX, rx)
+                chunk.minY = math.min(chunk.minY, ry)
+                chunk.maxX = math.max(chunk.maxX, rx + quadW)
+                chunk.maxY = math.max(chunk.maxY, ry + quadH)
+            end
+        end
+    end
+end
+
+--- Rebuild all chunk `SpriteBatch`es from `self.tiles`.
 function IsometricMap:rebuildSpriteBatch()
     if not self.tiles or not Textures.TileAtlas then
         return
     end
 
-    if not self.spriteBatch then
-        self.spriteBatch = love.graphics.newSpriteBatch(Textures.TileAtlas, self.rows * self.columns)
-    else
-        self.spriteBatch:clear()
-    end
-
-    for row = 1, self.rows do
-        for col = 1, self.columns do
-            local tile = self.tiles[row][col]
-            if tile then
-                local oz = self.flatMode and 0 or tile.oz
-                self.spriteBatch:add(tile.tQuad, tile.sx - self.ox, tile.sy - self.oy + oz)
-            end
+    for chunkRow = 1, self.chunkRows do
+        for chunkCol = 1, self.chunkCols do
+            self:rebuildChunk(chunkRow, chunkCol)
         end
     end
+end
+
+--- Check whether a chunk intersects the given world-space view rectangle.
+--- @param chunk MapChunk Chunk to test.
+--- @param viewMinX number Left edge of visible world area.
+--- @param viewMinY number Top edge of visible world area.
+--- @param viewMaxX number Right edge of visible world area.
+--- @param viewMaxY number Bottom edge of visible world area.
+--- @return boolean # `true` if the chunk overlaps the view rectangle.
+function IsometricMap:isChunkVisible(chunk, viewMinX, viewMinY, viewMaxX, viewMaxY)
+    local cMinX = chunk.minX + self.ox
+    local cMinY = chunk.minY + self.oy
+    local cMaxX = chunk.maxX + self.ox
+    local cMaxY = chunk.maxY + self.oy
+    return cMaxX >= viewMinX and cMinX <= viewMaxX and cMaxY >= viewMinY and cMinY <= viewMaxY
 end
 
 --- Create `MapTile` instances from the raw `self.grid` matrix.
@@ -111,11 +186,25 @@ function IsometricMap:createTiles()
     self:rebuildSpriteBatch()
 end
 
---- Allow rendering the grid using Love2D graphics.
---- @param debugMode? boolean When true, renders debug overlays on each tile.
-function IsometricMap:render(debugMode)
-    if self.spriteBatch then
-        love.graphics.draw(self.spriteBatch, self.ox, self.oy)
+--- Allow rendering the grid using Love2D graphics with optional frustum culling.
+--- @param debugMode? boolean When true, renders debug overlays on each visible tile.
+--- @param camera? Camera Optional camera used to frustum-cull offscreen chunks.
+function IsometricMap:render(debugMode, camera)
+    local viewMinX, viewMinY, viewMaxX, viewMaxY
+    if camera then
+        viewMinX, viewMinY = camera:screenToWorld(0, 0)
+        viewMaxX, viewMaxY = camera:screenToWorld(love.graphics.getWidth(), love.graphics.getHeight())
+    end
+
+    if self.chunks then
+        for chunkRow = 1, self.chunkRows do
+            for chunkCol = 1, self.chunkCols do
+                local chunk = self.chunks[chunkRow][chunkCol]
+                if chunk and (not camera or self:isChunkVisible(chunk, viewMinX, viewMinY, viewMaxX, viewMaxY)) then
+                    love.graphics.draw(chunk.spriteBatch, self.ox, self.oy)
+                end
+            end
+        end
     end
 
     --- @type MapTile?
@@ -125,7 +214,7 @@ function IsometricMap:render(debugMode)
         for col = 1, self.columns do
             local tile = self:getTile(row, col)
             if tile then
-                if not self.spriteBatch then
+                if not self.chunks then
                     tile:render(self.flatMode)
                 end
                 if debugMode then
@@ -201,7 +290,7 @@ function IsometricMap:setTile(row, col, newTile)
         return false
     end
     self.tiles[row][col] = newTile
-    self:rebuildSpriteBatch()
+    self:rebuildChunk(math.ceil(row / self.chunkSize), math.ceil(col / self.chunkSize))
     return true
 end
 

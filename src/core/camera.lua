@@ -4,7 +4,7 @@
 --- @field maxX number Maximum allowed camera X offset in world pixels.
 --- @field maxY number Maximum allowed camera Y offset in world pixels.
 
---- @class Camera 2D world camera supporting WASD panning, zoom, world bounds, and transforms.
+--- @class Camera 2D world camera supporting WASD/middle-mouse panning, zoom, world bounds, and transforms.
 --- @field x number Horizontal camera offset in world pixels.
 --- @field y number Vertical camera offset in world pixels.
 --- @field speed number Camera panning speed in pixels per second.
@@ -12,6 +12,7 @@
 --- @field minZoom number Minimum allowed zoom factor.
 --- @field maxZoom number Maximum allowed zoom factor.
 --- @field bounds CameraBounds? Optional world-space clamping bounds for `(x, y)`.
+--- @field isDragging boolean Whether middle-mouse drag panning is active.
 local Camera = {}
 
 --- Create a new `Camera` instance.
@@ -35,6 +36,7 @@ function Camera:new(x, y, speed, zoom, minZoom, maxZoom)
         minZoom = lo,
         maxZoom = hi,
         bounds = nil,
+        isDragging = false,
     }
 
     setmetatable(this, self)
@@ -123,6 +125,39 @@ function Camera:update(dt)
         self.y = self.y + step
     end
 
+    self:clamp()
+end
+
+--- Begin middle-mouse drag panning when button 3 is pressed.
+--- @param _x number Mouse X coordinate (unused).
+--- @param _y number Mouse Y coordinate (unused).
+--- @param button integer Mouse button index (`3` = middle mouse).
+function Camera:mousepressed(_x, _y, button)
+    if button == 3 then
+        self.isDragging = true
+    end
+end
+
+--- End middle-mouse drag panning when button 3 is released.
+--- @param _x number Mouse X coordinate (unused).
+--- @param _y number Mouse Y coordinate (unused).
+--- @param button integer Mouse button index (`3` = middle mouse).
+function Camera:mousereleased(_x, _y, button)
+    if button == 3 then
+        self.isDragging = false
+    end
+end
+
+--- Pan camera by screen-space mouse delta while middle-mouse dragging.
+--- @param dx number Horizontal mouse delta in screen pixels.
+--- @param dy number Vertical mouse delta in screen pixels.
+function Camera:mousemoved(dx, dy)
+    if not self.isDragging then
+        return
+    end
+
+    self.x = self.x - dx / self.zoom
+    self.y = self.y - dy / self.zoom
     self:clamp()
 end
 

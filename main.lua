@@ -102,6 +102,34 @@ function love.keypressed(key)
     end
 end
 
+--- Handle mouse button presses (middle-mouse begins camera drag).
+--- @param x number Mouse X coordinate in screen pixels.
+--- @param y number Mouse Y coordinate in screen pixels.
+--- @param button integer Mouse button index.
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.mousepressed(x, y, button)
+    camera:mousepressed(x, y, button)
+end
+
+--- Handle mouse button releases (middle-mouse ends camera drag).
+--- @param x number Mouse X coordinate in screen pixels.
+--- @param y number Mouse Y coordinate in screen pixels.
+--- @param button integer Mouse button index.
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.mousereleased(x, y, button)
+    camera:mousereleased(x, y, button)
+end
+
+--- Handle mouse movement (pans camera while middle-mouse dragging).
+--- @param _x number Mouse X coordinate in screen pixels.
+--- @param _y number Mouse Y coordinate in screen pixels.
+--- @param dx number Horizontal mouse delta in screen pixels.
+--- @param dy number Vertical mouse delta in screen pixels.
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.mousemoved(_x, _y, dx, dy)
+    camera:mousemoved(dx, dy)
+end
+
 --- Handle mouse wheel events to zoom the camera around the cursor.
 --- @param _x number Horizontal wheel movement (unused).
 --- @param y number Vertical wheel movement (positive zooms in, negative zooms out).
@@ -128,7 +156,7 @@ end
 --- @diagnostic disable-next-line: duplicate-set-field
 function love.draw()
     camera:attach()
-    gameMap:render(debugMode)
+    gameMap:render(debugMode, camera)
     if debugMode then
         DebugOverlay.drawAxes(gameMap)
     end
