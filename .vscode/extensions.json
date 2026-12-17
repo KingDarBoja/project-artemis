@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "davidanson.vscode-markdownlint",
+        "sumneko.lua",
+        "pixelbyte-studios.pixelbyte-love2d",
+        "johnnymorganz.stylua",
+        "actboy168.lua-debug"
+    ]
+}
