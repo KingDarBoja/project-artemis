@@ -71,6 +71,7 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 - **Sprite bounds validation:** `MapTile:new()` and `MapTile:updateValue()` assert that the resolved quad in `Textures.TileAtlasQuads` is non-nil.
 - **Automated unit tests:** Added a headless unit test suite in `tests/` mirroring `src/` (`tests/core`, `tests/world`, `tests/ui`), runnable via `lovec . --test` (`22 passed, 0 failed`).
 - **LuaCATS documentation:** Added `@class`, `@field`, `@param`, `@return`, and `@type` annotations across all source files.
+- **Linting, formatting & CI:** Added `.luacheckrc`, `stylua.toml`, and `.github/workflows/ci.yml` to run `stylua --check .`, `luacheck .`, and `love . --test` on push and pull requests.
 
 ---
 
@@ -78,8 +79,7 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 
 These are not defects in the current 10×10 prototype, but recommended improvements as the project scales:
 
-1. **Linting, Formatting & CI:** Adding `luacheck`, `StyLua`, and a GitHub Actions workflow running `lovec . --test` on push/PR will keep code style and regressions enforced automatically.
-2. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
+1. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
 
 ---
 

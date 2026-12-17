@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check formatting with StyLua
+        uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check .
+
+      - name: Install LÖVE and Luacheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y love luacheck
+
+      - name: Lint Lua sources with Luacheck
+        run: luacheck .
+
+      - name: Run headless unit tests
+        run: love . --test
