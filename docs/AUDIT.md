@@ -69,17 +69,16 @@ All previously reported bugs and Phase 1 architecture/maintainability items are 
 - **Batched terrain rendering:** `tile-0.png`..`tile-34.png` are packed into `assets/textures/tilemap_atlas.png` (preserving original files), and `IsometricMap` renders terrain in a single `SpriteBatch` draw call.
 - **Clean asset pipeline:** Removed unused `createQuads`, `loadTextures`, and `loadTileSprites` dead code from `src/core/assets.lua` and guarded `loadTileAtlas()` against duplicate loads.
 - **Sprite bounds validation:** `MapTile:new()` and `MapTile:updateValue()` assert that the resolved quad in `Textures.TileAtlasQuads` is non-nil.
-- **Automated unit tests:** Added a headless unit test suite in `tests/` mirroring `src/` (`tests/core`, `tests/world`, `tests/ui`), runnable via `lovec . --test` (`22 passed, 0 failed`).
+- **Automated unit tests:** Added a headless unit test suite in `tests/` mirroring `src/` (`tests/core`, `tests/world`, `tests/ui`), runnable via `lovec . --test` (`25 passed, 0 failed`).
 - **LuaCATS documentation:** Added `@class`, `@field`, `@param`, `@return`, and `@type` annotations across all source files.
 - **Linting, formatting & CI:** Added `.luacheckrc`, `stylua.toml`, and `.github/workflows/ci.yml` to run `stylua --check .`, `luacheck .`, and `love . --test` on push and pull requests.
+- **Documentation sync:** Annotated `Hexagonal Grids` and `libhex` in `README.md` as reference resources while the project stays on diamond isometric grids.
 
 ---
 
 ## 5. Remaining Architecture & Maintainability Opportunities
 
-These are not defects in the current 10×10 prototype, but recommended improvements as the project scales:
-
-1. **Documentation Sync:** `README.md` still links `libhex` / Hexagonal Grids under *Useful Resources* from early exploration; update or annotate it if the project stays on diamond isometric grids.
+**None.** All Phase 1 and early Phase 2 maintainability items have been addressed.
 
 ---
 
@@ -91,7 +90,7 @@ Phase 1 (Core Engine Stabilization) is complete, and the prototype provides a so
 - Ragged/sparse grid validation and explicit grid-only vs. `MapTile` APIs are in place.
 - Domain modules are cleanly separated under `src/` (`core`, `world`, `ui`, `gameplay`) with full LuaCATS annotations.
 - Debug overlays (`F3`) are decoupled from terrain rendering.
-- Headless regression coverage (`22 passed, 0 failed`) runs in one command via `lovec . --test`.
+- Headless regression coverage (`25 passed, 0 failed`) runs in one command via `lovec . --test`.
 
 ---
 

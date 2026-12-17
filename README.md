@@ -51,10 +51,10 @@ Helpful tutorials and documentation that I followed / used in this project.
 
 - [Love2D](https://love2d.org/wiki/Main_Page)
 - [Tilemaps for Beginners with Lua and Love2D](https://www.youtube.com/watch?v=pmXchmajhmQ).
-- [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/)
+- [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/) *(reference resource; the project currently uses diamond isometric grids)*
 
 ### Lua Libraries
 
-Some libraries will be implemented in the long term to adjust the basic game blocks as I want.
+Reference libraries kept for potential future exploration (the current prototype uses diamond isometric grids):
 
-- [libhex](https://codeberg.org/alexjgriffith/libhex)
+- [libhex](https://codeberg.org/alexjgriffith/libhex) *(reference resource)*
