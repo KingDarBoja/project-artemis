@@ -1,6 +1,6 @@
-local Constants = require("src.core.constants")
 local Textures = require("src.core.assets")
 local Camera = require("src.core.camera")
+local DebugOverlay = require("src.ui.debug_overlay")
 local Helpers = require("src.world.isometric_math")
 local IsometricMap = require("src.world.isometric_map")
 local Maps = require("src.world.maps")
@@ -70,35 +70,6 @@ function love.update(dt)
   camera:update(dt)
 end
 
---- Draws a 3-axis debug gizmo (X/col, Y/row, Z/height) at the map origin.
-local function drawDebugAxes()
-  local topTile = gameMap:getTile(1, 1)
-  local oz = (not gameMap.flatMode and topTile) and topTile.oz or 0
-  local ox = gameMap.ox + Constants.MAP_TILE_WIDTH * 0.5
-  local oy = gameMap.oy + oz
-  local len = 45
-
-  love.graphics.setLineWidth(2)
-
-  -- X-axis (col, down-right)
-  love.graphics.setColor(1, 0.25, 0.25)
-  love.graphics.line(ox, oy, ox + len, oy + len * 0.5)
-  love.graphics.print("X (col)", ox + len + 4, oy + len * 0.5 - 6)
-
-  -- Y-axis (row, down-left)
-  love.graphics.setColor(0.25, 1, 0.25)
-  love.graphics.line(ox, oy, ox - len, oy + len * 0.5)
-  love.graphics.print("Y (row)", ox - len - 48, oy + len * 0.5 - 6)
-
-  -- Z-axis (height, up)
-  love.graphics.setColor(0.3, 0.65, 1)
-  love.graphics.line(ox, oy, ox, oy - len)
-  love.graphics.print("Z", ox + 4, oy - len - 6)
-
-  love.graphics.setLineWidth(1)
-  love.graphics.setColor(1, 1, 1)
-end
-
 --- Handle key press events (F3 toggles debug overlays).
 --- @param key love.KeyConstant Pressed key name.
 --- @diagnostic disable-next-line: duplicate-set-field
@@ -124,7 +95,7 @@ function love.draw()
   camera:attach()
   gameMap:render(debugMode)
   if debugMode then
-    drawDebugAxes()
+    DebugOverlay.drawAxes(gameMap)
   end
   camera:detach()
 end
