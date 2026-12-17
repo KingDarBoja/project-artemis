@@ -13,6 +13,7 @@ Maps.presets = {
     flat_plains = {
         name = "Flat Plains",
         flatMode = true,
+        -- stylua: ignore start
         grid = {
             { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
             { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -25,10 +26,12 @@ Maps.presets = {
             { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
             { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
         },
+        -- stylua: ignore end
     },
     pikuma_heights = {
         name = "Pikuma Heights",
         flatMode = false,
+        -- stylua: ignore start
         grid = {
             { 14, 23, 23, 23, 23, 23, 23, 23, 23, 13 },
             { 21, 32, 33, 33, 28, 33, 28, 33, 31, 20 },
@@ -41,6 +44,7 @@ Maps.presets = {
             { 21, 29, 33, 33, 26, 33, 33, 33, 30, 20 },
             { 11, 22, 22, 22, 22, 22, 22, 22, 22, 12 },
         },
+        -- stylua: ignore end
     },
 }
 
