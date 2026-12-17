@@ -44,8 +44,17 @@ local function updateTileHover()
 end
 
 --- One-time setup of the game.
+--- @param args? string[] Command-line arguments passed by LÖVE.
 --- @diagnostic disable-next-line: duplicate-set-field
-function love.load()
+function love.load(args)
+  for _, v in ipairs(args or {}) do
+    if v == "--test" then
+      local passed = require("tests.run_tests")
+      love.event.quit(passed and 0 or 1)
+      return
+    end
+  end
+
   love.graphics.setDefaultFilter('nearest', 'nearest')
 
   --- Load packed tilemap atlas after setting the default filter.

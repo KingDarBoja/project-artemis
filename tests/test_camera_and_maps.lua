@@ -1,0 +1,30 @@
+local T = require("tests.test_runner")
+local Camera = require("src.core.camera")
+local Maps = require("src.world.maps")
+
+T.describe("Camera", function()
+    T.it("converts between screen and world coordinates", function()
+        local cam = Camera:new(100, -50, 200)
+        local wx, wy = cam:screenToWorld(25, 75)
+        T.assertEq(wx, 125)
+        T.assertEq(wy, 25)
+
+        local sx, sy = cam:worldToScreen(wx, wy)
+        T.assertEq(sx, 25)
+        T.assertEq(sy, 75)
+    end)
+end)
+
+T.describe("Maps", function()
+    T.it("loads named presets and rejects unknown keys", function()
+        local flat = Maps.get("flat_plains")
+        T.assertEq(flat.name, "Flat Plains")
+        T.assertEq(flat.flatMode, true)
+
+        local heights = Maps.get("pikuma_heights")
+        T.assertEq(heights.name, "Pikuma Heights")
+        T.assertEq(heights.flatMode, false)
+
+        T.assertError(function() Maps.get("missing_map") end)
+    end)
+end)

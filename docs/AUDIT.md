@@ -145,13 +145,7 @@ These are not confirmed runtime bugs in the shipped project, but they are the hi
 
 ### 5.6 No Automated Tests
 
-The repository has no test runner or test files. The confirmed bugs and prior fixes would benefit from focused tests for:
-
-- Rectangular and ragged grids.
-- Tile mutation before and after `createTiles()`.
-- 1-based coordinate bounds.
-- Flat and height-aware coordinate conversion.
-- Resize/recenter behavior.
+**Status:** Fixed (added headless unit test suite in `tests/` runnable via `lovec . --test` / `love . --test`, covering rectangular/ragged grids, grid-only API, 1-based bounds, flat and `oz` coordinate conversion, `recenter()`, `Camera`, and `Maps`)
 
 ---
 

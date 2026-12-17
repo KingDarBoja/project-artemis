@@ -22,6 +22,16 @@ From the repository root, run:
 love .
 ```
 
+### Running Tests
+
+Run the headless unit test suite from the repository root:
+
+```sh
+lovec . --test
+```
+
+*(On macOS/Linux, use `love . --test`.)*
+
 > [!NOTE]
 > If you launch the project from VS Code using the `pixelbyte-studios.pixelbyte-love2d` extension on Windows with `love` in `PATH`, set `"pixelbyte.love2d.path": "love"` in `.vscode/settings.json`.
 

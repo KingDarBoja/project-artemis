@@ -11,5 +11,17 @@ function love.conf(t)
     t.window.resizable = true
     t.window.fullscreen = false
     t.window.fullscreentype = 'desktop'
+
+    -- Disable window/audio modules when running headless tests (`love . --test`).
+    for _, v in ipairs(arg or {}) do
+        if v == '--test' then
+            t.window = false
+            t.modules.window = false
+            t.modules.graphics = false
+            t.modules.audio = false
+            t.modules.sound = false
+            break
+        end
+    end
 end
 
