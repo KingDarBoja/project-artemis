@@ -17,8 +17,7 @@ T.describe("src.ui.debug_overlay", function()
             table.insert(printsDrawn, { text = text, x = x, y = y })
         end
 
-        -- Tile ID 7 -> sprite index 8 (80px tall -> oz = 0)
-        -- Tile ID 0 -> sprite index 1 (65px tall -> oz = 15)
+        -- Tile ID 0 -> sprite index 1 (65px tall, water-level elevation -1 -> oz = 22)
         local map = IsometricMap:new({ { 0, 1 }, { 1, 0 } }, false)
         map:createTiles()
 
@@ -28,7 +27,7 @@ T.describe("src.ui.debug_overlay", function()
         T.assertEq(#printsDrawn, 3, "should draw 3 axis labels")
 
         local expectedOx = map.ox + Constants.MAP_TILE_WIDTH * 0.5
-        local expectedOy = map.oy + 15
+        local expectedOy = map.oy + 22
         T.assertEq(linesDrawn[1].x1, expectedOx, "X axis should start at map ox center")
         T.assertEq(linesDrawn[1].y1, expectedOy, "X axis should include tile [1, 1] oz offset")
         T.assertEq(printsDrawn[1].text, "X (col)")

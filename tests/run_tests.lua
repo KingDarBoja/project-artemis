@@ -41,9 +41,10 @@ local function setupHeadlessMocks()
             }
         end
 
-    -- Populate mock atlas & quads with realistic heights (65px, 80px, 58px).
+    -- Populate mock atlas, quads, and elevations with realistic heights (65px, 80px, 58px).
     Textures.TileAtlas = {}
     Textures.TileAtlasQuads = {}
+    Textures.TileElevations = {}
     local heights = {
         [8] = 80,
         [9] = 80,
@@ -57,6 +58,7 @@ local function setupHeadlessMocks()
         [22] = 58,
         [24] = 58,
     }
+    local waterBank = { [1] = true, [13] = true, [17] = true, [18] = true, [19] = true, [21] = true, [23] = true }
     for i = 1, 35 do
         local h = heights[i] or 65
         Textures.TileAtlasQuads[i] = {
@@ -64,6 +66,13 @@ local function setupHeadlessMocks()
                 return 0, 0, 100, h
             end,
         }
+        if h == 80 then
+            Textures.TileElevations[i] = 1
+        elseif h == 58 or waterBank[i] then
+            Textures.TileElevations[i] = -1
+        else
+            Textures.TileElevations[i] = 0
+        end
     end
 end
 

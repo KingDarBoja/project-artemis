@@ -120,9 +120,9 @@ function IsometricMap:rebuildChunk(chunkRow, chunkCol)
         for col = startCol, endCol do
             local tile = self.tiles[row][col]
             if tile then
-                local oz = self.flatMode and 0 or tile.oz
+                local spriteOz = self.flatMode and 0 or tile.spriteOz
                 local rx = tile.sx - self.ox
-                local ry = tile.sy - self.oy + oz
+                local ry = tile.sy - self.oy + spriteOz
                 chunk.spriteBatch:add(tile.tQuad, rx, ry)
 
                 local _, _, quadW, quadH = tile.tQuad:getViewport()
