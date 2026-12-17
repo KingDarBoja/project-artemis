@@ -133,7 +133,7 @@ These are not confirmed runtime bugs in the shipped project, but they are the hi
 
 ### 5.3 Per-Tile Image Draws
 
-The map draws each tile with an individual `love.graphics.draw()` call. This is acceptable for 10×10, but a larger lunar map will be substantially slower. A sprite batch or chunked renderer should be considered before increasing map scale.
+**Status:** Fixed (packed `tile-0.png`..`tile-34.png` into `assets/textures/tilemap_atlas.png` while preserving original files, and updated `IsometricMap` to render terrain in a single `SpriteBatch` draw call)
 
 ### 5.4 Unused Spritesheet Helpers & Unguarded Sprite Loading
 
@@ -141,7 +141,7 @@ The map draws each tile with an individual `love.graphics.draw()` call. This is 
 
 ### 5.5 Missing Sprite Bounds Validation in `MapTile`
 
-`MapTile:new()` and `MapTile:updateValue()` index `TileSprites[val]` and immediately call `tileImage:getHeight()` without checking that `tileImage` is non-nil. Invalid tile IDs (such as `-1` or `>= 35`) will crash at runtime.
+**Status:** Fixed (`MapTile:new()` and `MapTile:updateValue()` now assert that the resolved quad is non-nil)
 
 ### 5.6 No Automated Tests
 

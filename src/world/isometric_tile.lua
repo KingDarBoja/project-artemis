@@ -2,13 +2,13 @@ local Constants = require('src.core.constants')
 local Textures = require('src.core.assets')
 
 --- @class MapTile Represents a single rendered isometric tile on the map.
---- @field tValue integer The 1-based `TileSprites` index used to render this tile.
---- @field tImage love.Image The tile sprite image.
+--- @field tValue integer The 1-based `TileAtlasQuads` index used to render this tile.
+--- @field tQuad love.Quad The tile quad in `Textures.TileAtlas`.
 --- @field tw number The tile width in pixels (`MAP_TILE_WIDTH`).
 --- @field th number The tile height in pixels (`MAP_TILE_HEIGHT`).
 --- @field sx number Screen position in the X axis (pixels).
 --- @field sy number Screen position in the Y axis (pixels).
---- @field oz number Vertical Z-axis offset in pixels (`MAX_MAP_TILE_HEIGHT - tImage:getHeight()`).
+--- @field oz number Vertical Z-axis offset in pixels (`MAX_MAP_TILE_HEIGHT - tileHeight`).
 --- @field highlighted boolean Whether the tile is currently hovered/highlighted.
 --- @field pos { row: integer, col: integer } 1-based `[row, col]` coordinates in the grid.
 local MapTile = {}
@@ -16,17 +16,20 @@ local MapTile = {}
 --- Create a new `MapTile` instance.
 --- @param pos { row: integer, col: integer } 1-based `[row, col]` coordinates in the grid.
 --- @param offset { x: number, y: number } Map screen origin offsets.
---- @param val integer 1-based `TileSprites` index.
+--- @param val integer 1-based `TileAtlasQuads` index.
 --- @return MapTile # The newly created tile instance.
 function MapTile:new(pos, offset, val)
-    local tileImage = Textures.TileSprites[val]
+    local tileQuad = Textures.TileAtlasQuads[val]
+    assert(tileQuad, string.format("MapTile:new invalid sprite index '%s'", tostring(val)))
+
+    local _, _, _, tileHeight = tileQuad:getViewport()
     local tw = Constants.MAP_TILE_WIDTH
     local th = Constants.MAP_TILE_HEIGHT
 
     local this = {
         highlighted = false,
         tValue = val,
-        tImage = tileImage,
+        tQuad = tileQuad,
         pos = {
             row = pos.row,
             col = pos.col,
@@ -35,7 +38,7 @@ function MapTile:new(pos, offset, val)
         th = th,
         sx = offset.x + ((pos.col - 1) - (pos.row - 1)) * tw * 0.5,
         sy = offset.y + ((pos.col - 1) + (pos.row - 1)) * th * 0.5,
-        oz = Constants.MAX_MAP_TILE_HEIGHT - tileImage:getHeight(),
+        oz = Constants.MAX_MAP_TILE_HEIGHT - tileHeight,
     }
 
     setmetatable(this, self)
@@ -44,20 +47,25 @@ function MapTile:new(pos, offset, val)
     return this
 end
 
---- Update the tile's sprite and vertical height offset from a 1-based `TileSprites` index.
---- @param val integer 1-based `TileSprites` index.
+--- Update the tile's quad and vertical height offset from a 1-based `TileAtlasQuads` index.
+--- @param val integer 1-based `TileAtlasQuads` index.
 function MapTile:updateValue(val)
-    local tileImage = Textures.TileSprites[val]
-    self.tImage = tileImage
+    local tileQuad = Textures.TileAtlasQuads[val]
+    assert(tileQuad, string.format("MapTile:updateValue invalid sprite index '%s'", tostring(val)))
+
+    local _, _, _, tileHeight = tileQuad:getViewport()
+    self.tQuad = tileQuad
     self.tValue = val
-    self.oz = Constants.MAX_MAP_TILE_HEIGHT - tileImage:getHeight()
+    self.oz = Constants.MAX_MAP_TILE_HEIGHT - tileHeight
 end
 
---- Render a single map tile sprite.
+--- Render a single map tile sprite directly (fallback when not using a SpriteBatch).
 --- @param flatMode? boolean When true, ignores `oz` height offsets.
 function MapTile:render(flatMode)
     local oz = flatMode and 0 or self.oz
-    love.graphics.draw(self.tImage, self.sx, self.sy + oz)
+    if Textures.TileAtlas then
+        love.graphics.draw(Textures.TileAtlas, self.tQuad, self.sx, self.sy + oz)
+    end
 end
 
 --- Render debug overlays for a single map tile (`[row, col]` label, outline, and vertices).

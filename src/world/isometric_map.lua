@@ -1,4 +1,5 @@
 local Constants = require('src.core.constants')
+local Textures = require('src.core.assets')
 local MapTile = require('src.world.isometric_tile')
 
 --- @class IsometricMap Represents a 2D isometric tile map with a raw grid and rendered tile instances.
@@ -11,6 +12,7 @@ local MapTile = require('src.world.isometric_tile')
 --- @field oy number The vertical screen origin offset in pixels.
 --- @field flatMode boolean When true, renders tiles without `oz` height offsets.
 --- @field tiles MapTile[][]? The rendered `MapTile` instances, populated by `createTiles()`.
+--- @field spriteBatch love.SpriteBatch? Batched terrain renderer built from `Textures.TileAtlas`.
 local IsometricMap = {}
 
 --- Create a new "IsometricMap" object by using metatable.
@@ -57,9 +59,32 @@ function IsometricMap:new(grid, flatMode)
     return this
 end
 
+--- Rebuild the `SpriteBatch` from `self.tiles` using positions relative to `(self.ox, self.oy)`.
+function IsometricMap:rebuildSpriteBatch()
+    if not self.tiles or not Textures.TileAtlas then
+        return
+    end
+
+    if not self.spriteBatch then
+        self.spriteBatch = love.graphics.newSpriteBatch(Textures.TileAtlas, self.rows * self.columns)
+    else
+        self.spriteBatch:clear()
+    end
+
+    for row = 1, self.rows do
+        for col = 1, self.columns do
+            local tile = self.tiles[row][col]
+            if tile then
+                local oz = self.flatMode and 0 or tile.oz
+                self.spriteBatch:add(tile.tQuad, tile.sx - self.ox, tile.sy - self.oy + oz)
+            end
+        end
+    end
+end
+
 --- Create `MapTile` instances from the raw `self.grid` matrix.
---- Converts each 0-based grid tile ID to a 1-based `TileSprites` index (`tileId + 1`).
---- Must be called after `IsometricMap:new()` and after `LoadTileSprites()`.
+--- Converts each 0-based grid tile ID to a 1-based `TileAtlasQuads` index (`tileId + 1`).
+--- Must be called after `IsometricMap:new()` and after `Textures.loadTileAtlas()`.
 function IsometricMap:createTiles()
     --- @type MapTile[][]
     local tiles = {}
@@ -81,11 +106,16 @@ function IsometricMap:createTiles()
     end
 
     self.tiles = tiles
+    self:rebuildSpriteBatch()
 end
 
 --- Allow rendering the grid using Love2D graphics.
 --- @param debugMode? boolean When true, renders debug overlays on each tile.
 function IsometricMap:render(debugMode)
+    if self.spriteBatch then
+        love.graphics.draw(self.spriteBatch, self.ox, self.oy)
+    end
+
     --- @type MapTile?
     local highlightedTile
 
@@ -93,7 +123,9 @@ function IsometricMap:render(debugMode)
         for col = 1, self.columns do
             local tile = self:getTile(row, col)
             if tile then
-                tile:render(self.flatMode)
+                if not self.spriteBatch then
+                    tile:render(self.flatMode)
+                end
                 if debugMode then
                     tile:renderDebug(self.flatMode)
                 end
@@ -167,6 +199,7 @@ function IsometricMap:setTile(row, col, newTile)
         return false
     end
     self.tiles[row][col] = newTile
+    self:rebuildSpriteBatch()
     return true
 end
 

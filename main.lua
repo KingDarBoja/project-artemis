@@ -64,8 +64,8 @@ end
 function love.load()
   love.graphics.setDefaultFilter('nearest', 'nearest')
 
-  --- Load tile textures after setting the default filter.
-  Textures.loadTileSprites()
+  --- Load packed tilemap atlas after setting the default filter.
+  Textures.loadTileAtlas()
 
   --- Load the selected map preset and initialize grid tile images.
   local preset = Maps.get(selectedMap)
