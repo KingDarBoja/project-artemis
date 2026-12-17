@@ -6,6 +6,9 @@ local IsometricMap = require("map.isometric_map")
 --- Switch to true to render a flat grid without height differences.
 local flatExample = false
 
+--- Toggle debug overlays (tile coordinates, outlines, axes) with F3.
+local debugMode = true
+
 --- @type integer[][]
 local tiles = flatExample and {
   --- Flat surface example
@@ -109,8 +112,10 @@ end
 
 --- Draws a 3-axis debug gizmo (X/col, Y/row, Z/height) at the map origin.
 local function drawDebugAxes()
+  local topTile = gameMap:getTile(1, 1)
+  local oz = (not gameMap.flatMode and topTile) and topTile.oz or 0
   local ox = gameMap.ox + Constants.MAP_TILE_WIDTH * 0.5
-  local oy = gameMap.oy
+  local oy = gameMap.oy + oz
   local len = 45
 
   love.graphics.setLineWidth(2)
@@ -134,6 +139,15 @@ local function drawDebugAxes()
   love.graphics.setColor(1, 1, 1)
 end
 
+--- Handle key press events (F3 toggles debug overlays).
+--- @param key love.KeyConstant Pressed key name.
+--- @diagnostic disable-next-line: duplicate-set-field
+function love.keypressed(key)
+  if key == "f3" then
+    debugMode = not debugMode
+  end
+end
+
 --- Handle window resize events to keep the map centered.
 --- @param w number New window width.
 --- @param h number New window height.
@@ -149,7 +163,9 @@ end
 function love.draw()
   love.graphics.push()
   love.graphics.translate(-camera.x, -camera.y)
-  gameMap:render()
-  drawDebugAxes()
+  gameMap:render(debugMode)
+  if debugMode then
+    drawDebugAxes()
+  end
   love.graphics.pop()
 end

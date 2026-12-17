@@ -53,19 +53,23 @@ function MapTile:updateValue(val)
     self.oz = Constants.MAX_MAP_TILE_HEIGHT - tileImage:getHeight()
 end
 
---- Render a single map tile.
+--- Render a single map tile sprite.
 --- @param flatMode? boolean When true, ignores `oz` height offsets.
 function MapTile:render(flatMode)
     local oz = flatMode and 0 or self.oz
-
-    --- Draw the tile image in the screen.
     love.graphics.draw(self.tImage, self.sx, self.sy + oz)
+end
 
-    --- Draw the tile coordinate (i, j) in the screen.
+--- Render debug overlays for a single map tile (`[row, col]` label, outline, and vertices).
+--- @param flatMode? boolean When true, ignores `oz` height offsets.
+function MapTile:renderDebug(flatMode)
+    local oz = flatMode and 0 or self.oz
+
+    --- Draw the tile coordinate (row, col) aligned with the tile's vertical offset.
     love.graphics.printf(
         string.format('[%d, %d]', self.pos.row, self.pos.col),
         self.sx,
-        self.sy,
+        self.sy + oz,
         Constants.MAP_TILE_WIDTH,
         'center',
         nil,
@@ -75,10 +79,10 @@ function MapTile:render(flatMode)
         -0.5 * Constants.MAP_TILE_HEIGHT
     )
 
-    local lx, ly = self.tw * 0.5 + self.sx - self.tw * 0.5, self.th * 0.5 + self.sy + oz
-    local tx, ty = self.tw * 0.5 + self.sx, self.th * 0.5 + self.sy - self.th * 0.5 + oz
-    local rx, ry = self.tw * 0.5 + self.sx + self.tw * 0.5, self.th * 0.5 + self.sy + oz
-    local bx, by = self.tw * 0.5 + self.sx, self.th * 0.5 + self.sy + self.th * 0.5 + oz
+    local lx, ly = self.sx, self.th * 0.5 + self.sy + oz
+    local tx, ty = self.tw * 0.5 + self.sx, self.sy + oz
+    local rx, ry = self.tw + self.sx, self.th * 0.5 + self.sy + oz
+    local bx, by = self.tw * 0.5 + self.sx, self.th + self.sy + oz
 
     --- Draw the tile outline.
     love.graphics.setColor(1, 1, 1, 1)
@@ -89,7 +93,8 @@ function MapTile:render(flatMode)
     love.graphics.setPointSize(4)
     love.graphics.points(lx, ly, tx, ty, rx, ry, bx, by)
 
-    --- Reset color to white
+    --- Reset color and point size.
+    love.graphics.setPointSize(1)
     love.graphics.setColor(1, 1, 1)
 end
 

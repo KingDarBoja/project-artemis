@@ -129,15 +129,7 @@ These are not confirmed runtime bugs in the shipped project, but they are the hi
 
 ### 5.2 Debug Rendering Is Always Enabled
 
-`MapTile:render()` always:
-
-- Prints `[row, col]` (note: `love.graphics.printf` uses `self.sy` without `self.oz`, so labels are vertically misaligned on elevated/sunken tiles when `FlatExample = false`).
-- Draws a tile outline.
-- Draws four red points.
-
-Similarly, `drawDebugAxes()` in `main.lua` draws at `(gameMap.ox + MAP_TILE_WIDTH * 0.5, gameMap.oy)` without accounting for tile `[1, 1]`'s `oz` offset when `FlatExample = false`.
-
-This couples production rendering to debug overlays and adds work for every tile. Put these overlays behind a debug flag or a separate debug renderer.
+**Status:** Fixed (debug overlays separated into `MapTile:renderDebug()` and `drawDebugAxes()`, gated behind `debugMode` toggled via `F3`, with `oz` applied to tile labels and the axis gizmo)
 
 ### 5.3 Per-Tile Image Draws
 

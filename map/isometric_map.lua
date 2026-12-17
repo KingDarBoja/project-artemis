@@ -84,7 +84,8 @@ function IsometricMap:createTiles()
 end
 
 --- Allow rendering the grid using Love2D graphics.
-function IsometricMap:render()
+--- @param debugMode? boolean When true, renders debug overlays on each tile.
+function IsometricMap:render(debugMode)
     --- @type MapTile?
     local highlightedTile
 
@@ -93,6 +94,9 @@ function IsometricMap:render()
             local tile = self:getTile(row, col)
             if tile then
                 tile:render(self.flatMode)
+                if debugMode then
+                    tile:renderDebug(self.flatMode)
+                end
                 if tile.highlighted then
                     highlightedTile = tile
                 end
