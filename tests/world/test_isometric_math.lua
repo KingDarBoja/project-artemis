@@ -2,8 +2,8 @@ local T = require("tests.test_runner")
 local IsometricMap = require("src.world.isometric_map")
 local Helpers = require("src.world.isometric_math")
 
-T.describe("Helpers.toGridCoordinate", function()
-    T.it("maps flat tile centers to 1-based (row, col) coordinates", function()
+T.describe("src.world.isometric_math", function()
+    T.it("maps every flat tile center to its 1-based (row, col) coordinates", function()
         local map = IsometricMap:new({
             { 1, 1, 1 },
             { 1, 1, 1 },
@@ -18,13 +18,13 @@ T.describe("Helpers.toGridCoordinate", function()
                 local cx = tile.sx + map.tileWidth * 0.5
                 local cy = tile.sy + map.tileHeight * 0.5
                 local pickedRow, pickedCol = Helpers.toGridCoordinate(map, cx, cy, 0, 0)
-                T.assertEq(pickedRow, row, string.format("row for [%d,%d]", row, col))
-                T.assertEq(pickedCol, col, string.format("col for [%d,%d]", row, col))
+                T.assertEq(pickedRow, row, string.format("row mismatch at [%d,%d]", row, col))
+                T.assertEq(pickedCol, col, string.format("col mismatch at [%d,%d]", row, col))
             end
         end
     end)
 
-    T.it("accounts for camera offset in flat mode", function()
+    T.it("accounts for cameraX and cameraY offsets in flat mode", function()
         local map = IsometricMap:new({ { 1, 1 }, { 1, 1 } }, true)
         map:createTiles()
 
@@ -39,7 +39,7 @@ T.describe("Helpers.toGridCoordinate", function()
         T.assertEq(col, 1)
     end)
 
-    T.it("accounts for oz height offset when flatMode is false", function()
+    T.it("accounts for oz height offset and returns (-1, -1) outside grid in height mode", function()
         -- Tile ID 7 -> sprite index 8 (80px tall -> oz = 0)
         -- Tile ID 10 -> sprite index 11 (58px tall -> oz = 22)
         local map = IsometricMap:new({
@@ -56,5 +56,9 @@ T.describe("Helpers.toGridCoordinate", function()
         local row, col = Helpers.toGridCoordinate(map, cx, cy, 0, 0)
         T.assertEq(row, 1)
         T.assertEq(col, 1)
+
+        local missRow, missCol = Helpers.toGridCoordinate(map, -500, -500, 0, 0)
+        T.assertEq(missRow, -1)
+        T.assertEq(missCol, -1)
     end)
 end)

@@ -1,0 +1,23 @@
+local T = require("tests.test_runner")
+local Maps = require("src.world.maps")
+
+T.describe("src.world.maps", function()
+    T.it("returns named presets with valid rectangular 10x10 grids", function()
+        local flat = Maps.get("flat_plains")
+        T.assertEq(flat.name, "Flat Plains")
+        T.assertEq(flat.flatMode, true)
+        T.assertEq(#flat.grid, 10)
+        T.assertEq(#flat.grid[1], 10)
+
+        local heights = Maps.get("pikuma_heights")
+        T.assertEq(heights.name, "Pikuma Heights")
+        T.assertEq(heights.flatMode, false)
+        T.assertEq(#heights.grid, 10)
+        T.assertEq(#heights.grid[1], 10)
+    end)
+
+    T.it("raises an error for unknown preset keys", function()
+        T.assertError(function() Maps.get("unknown_sector") end)
+        T.assertError(function() Maps.get("") end)
+    end)
+end)

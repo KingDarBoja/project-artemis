@@ -9,6 +9,20 @@ local function setupHeadlessMocks()
 
     love.graphics.getWidth = love.graphics.getWidth or function() return 1280 end
     love.graphics.getHeight = love.graphics.getHeight or function() return 720 end
+    love.graphics.setLineWidth = love.graphics.setLineWidth or function() end
+    love.graphics.setColor = love.graphics.setColor or function() end
+    love.graphics.line = love.graphics.line or function() end
+    love.graphics.print = love.graphics.print or function() end
+    love.graphics.newImage = love.graphics.newImage or function()
+        return {
+            getDimensions = function() return 700, 400 end,
+        }
+    end
+    love.graphics.newQuad = love.graphics.newQuad or function(x, y, w, h)
+        return {
+            getViewport = function() return x, y, w, h end,
+        }
+    end
     love.graphics.newSpriteBatch = love.graphics.newSpriteBatch or function()
         return {
             clear = function() end,
@@ -35,8 +49,18 @@ end
 
 setupHeadlessMocks()
 
-require("tests.test_isometric_map")
-require("tests.test_isometric_math")
-require("tests.test_camera_and_maps")
+-- Core module tests
+require("tests.core.test_constants")
+require("tests.core.test_assets")
+require("tests.core.test_camera")
+
+-- World module tests
+require("tests.world.test_isometric_tile")
+require("tests.world.test_isometric_map")
+require("tests.world.test_isometric_math")
+require("tests.world.test_maps")
+
+-- UI module tests
+require("tests.ui.test_debug_overlay")
 
 return TestRunner.summary()
