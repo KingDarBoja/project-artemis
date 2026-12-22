@@ -39,10 +39,11 @@ Para que los tiles encajen perfectamente en el motor del city-builder (*seamless
    * `north` / `south` / `east` / `west`: Representan las 4 esquinas del rombo isométrico (arriba, abajo, derecha, izquierda).
 5. **Rampas (`ramp_up`):** Deben elevarse desde el nivel del suelo en un borde hasta alcanzar 1 nivel de altura completa (aprox. +35% de la altura del bloque base) en el borde opuesto, manteniendo el mismo estilo de ruta de regolito con mediana rocosa y andenes con luces cian, sostenidas por muros laterales de contención sci-fi en blanco/gris técnico sobre la base lunar.
 6. **Puentes (`bridge`):** Deben mantenerse elevados a 1 nivel de altura completa de extremo a extremo, sostenidos por pilares estructurales sci-fi robustos que descansan sobre el suelo lunar del tile, dejando espacio libre debajo del tablero.
+7. **Extremos sin salida / Vista previa (`end` y `bridge_end`):** La vía entra por un único borde del tile y termina aproximadamente al 75% del recorrido dentro del bloque, rodeada en su extremo cerrado por el mismo bordillo continuo del andén técnico con luces LED indicadoras (en tono ámbar o rojo tenue de fin de vía, o cian coherente con el bordillo), dejando suelo lunar natural frente al cierre. En `bridge_end`, el tablero elevado termina con un tope estructural sci-fi y soporte de pilar bajo el extremo.
 
 ## 4. Flujo de Generación y Normalización Automática
 
-1. Genera cada archivo respetando exactamente la ruta y el nombre `.png` solicitado dentro de `assets/textures/lunar/` (clasificados en `terrain/`, `buildings/`, `bridges/`, `ramps/`, `roads/straight/`, `roads/corners/` y `roads/intersections/`), pasando siempre las imágenes de `references/` como contexto visual.
+1. **Generación individual con luz coherente:** Invoca `generate_image` de forma independiente para cada archivo `.png` solicitado (nunca uses espejo horizontal para no invertir la luz direccional arriba-izquierda), respetando exactamente la ruta y el nombre dentro de `assets/textures/lunar/` (clasificados en `terrain/`, `buildings/`, `bridges/`, `ramps/`, `roads` con sus subcarpetas `straight/`, `corners/`, `intersections/` y `ends/`), pasando siempre las imágenes de `references/` como contexto visual.
 2. **Paso obligatorio de normalización:** Una vez generadas las imágenes, ejecuta el script `scripts/normalize_tiles.py` sobre la carpeta raíz para procesar recursivamente todas las subcarpetas y entregar todos los archivos en **512x512 px** con fondo transparente anclados a su base:
 
    ```bash
