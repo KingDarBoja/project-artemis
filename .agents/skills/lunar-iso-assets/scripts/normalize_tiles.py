@@ -82,7 +82,10 @@ def normalize_image(file_path: Path):
     if img.getchannel("A").getextrema()[0] == 255:
         img = remove_white_background(img)
 
-    bbox = img.getchannel("A").getbbox()
+    alpha = img.getchannel("A")
+    cleaned_alpha = alpha.point(lambda p: p if p > 16 else 0)
+    img.putalpha(cleaned_alpha)
+    bbox = cleaned_alpha.getbbox()
     if not bbox:
         return
 
